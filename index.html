@@ -3881,6 +3881,17 @@ var qrcode = function() {
   .btn-send{ background: #fff !important; color: var(--navy) !important; border: 1px solid #c3c9d8 !important; }
   .btn-send:hover{ border-color: var(--navy) !important; }
   @media print{ .vin-warn, .rate-hint, .btn-send{ display:none !important; } }
+
+  /* ===== Locked preparer fields + dashboard table spacing ===== */
+  .meta .locked-field, .sign-row .locked-field{ cursor: not-allowed; color: var(--ink) !important; }
+  .sign-row .field input.locked-field{ background: var(--cream); border-radius: 6px; }
+  .dash-card{ max-width: 1180px; }
+  .dash-top{ padding-left: max(20px, calc((100% - 1180px) / 2)); padding-right: max(20px, calc((100% - 1180px) / 2)); }
+  #quoteListWrap{ overflow-x: auto; }
+  .quote-table td, .quote-table th{ padding-left: 10px; padding-right: 10px; }
+  .quote-table td.qno{ white-space: nowrap; }
+  .quote-table td.row-actions{ white-space: normal; min-width: 210px; max-width: 260px; text-align: right; }
+  .quote-table td.row-actions button{ margin: 3px 0 3px 6px; }
   @media (prefers-reduced-motion: reduce){
     *{ transition: none !important; animation: none !important; }
   }
@@ -3995,7 +4006,7 @@ var qrcode = function() {
       </div>
       <div>
         <label data-i18n="lblUnderwriter">Underwriter</label>
-        <input type="text" id="underwriter" data-i18n-ph="phUnderwriter" placeholder="Your name" />
+        <input type="text" id="underwriter" class="locked-field" readonly tabindex="-1" title="Set automatically from the account you are signed in with" data-i18n-ph="phUnderwriter" placeholder="Your name" />
       </div>
     </div>
 
@@ -4208,7 +4219,7 @@ var qrcode = function() {
       </div>
 
       <div class="sign-row">
-        <div class="field"><label data-i18n="lblPreparedBy">Prepared By</label><input type="text" id="preparedBy" /></div>
+        <div class="field"><label data-i18n="lblPreparedBy">Prepared By</label><input type="text" id="preparedBy" class="locked-field" readonly tabindex="-1" title="Set automatically from the account you are signed in with" /></div>
         <div class="field"><label data-i18n="lblContactNumber">Contact Number</label><input type="text" id="contactNumber" class="ltr-field" placeholder="+965 ..." /></div>
       </div>
 
@@ -4276,7 +4287,7 @@ var qrcode = function() {
             <tr><td>تغطية التمديد الجغرافي</td><td><bdi>1%</bdi> من قيمة المركبة بحد أدنى <bdi>100</bdi> د.ك</td></tr>
             <tr><td>تغطية الحوادث الشخصية</td><td>20</td></tr>
             <tr><td>3) خدمة المساعدة على الطريق</td><td>5</td></tr>
-            <tr><td>4) عدم حق الرجوع</td><td>0</td></tr>
+            <tr><td>4) عدم حق الرجوع</td><td>30</td></tr>
             <tr class="ref-group"><td colspan="2">تغطية حماية السيارة</td></tr>
             <tr><td>لغاية 500 د.ك</td><td>25</td></tr>
             <tr><td>501 د.ك - 1,000 د.ك</td><td>50</td></tr>
@@ -5060,8 +5071,7 @@ async function startNewQuotation(type){
   applyLanguage(dashboardLanguage);
   resetForm();
 
-  // Date Issued and Prepared By start as today's date and the logged-in
-  // account; both can be edited afterwards.
+  // Date Issued starts as today; Prepared By / Underwriter are the logged-in account and are locked.
   document.getElementById('dateIssued').value = formatDisplayDate(new Date());
   document.getElementById('preparedBy').value = currentUserEmail;
   document.getElementById('supervisionFee').value = '3';
@@ -5126,8 +5136,12 @@ function openQuotationForm(type){
   document.getElementById('appRoot').classList.remove('app-hidden');
   document.getElementById('typeBadge').textContent = type === 'individual' ? 'INDIVIDUAL (R)' : 'CORPORATE (C)';
 
+  // Underwriter and Prepared By are locked to the signed-in account (not editable).
+  // Existing quotations keep the person who originally prepared them.
   const underwriterField = document.getElementById('underwriter');
   if (underwriterField && !underwriterField.value) underwriterField.value = currentUserEmail;
+  const preparedByField = document.getElementById('preparedBy');
+  if (preparedByField && !preparedByField.value) preparedByField.value = currentUserEmail;
 
   // Rate is editable for every quotation type. New individual quotations
   // start pre-filled with the standard 2.5% but the user can change it.
@@ -5836,6 +5850,7 @@ async function duplicateQuotation(id){
   delete d.signature;
   d.dateIssued = formatDisplayDate(new Date());
   d.preparedBy = currentUserEmail;
+  d.underwriter = currentUserEmail;
   if (!mine){ d.chassisNo = ''; d.plateNumber = ''; }   // someone else's vehicle: keep it as a template only
   const { data: row, error: insErr } = await supabaseClient.from('quotations')
     .insert({ quote_type: src.quote_type, status: 'draft', data: d, created_by_email: currentUserEmail })
