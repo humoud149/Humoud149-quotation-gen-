@@ -2617,6 +2617,19 @@ var qrcode = function() {
   .at-group-title{ font-size:13px; font-weight:600; padding:10px 14px; border-radius:8px 8px 0 0; }
   .at-label{ font-size:12.5px; }
   .at-table td{ font-size:13px; }
+
+  /* ===== Readability pass: clearer labels, larger values ===== */
+  .sheet .field label, .sheet .meta label{ font-size:13px; font-weight:600; color:#4a5070; margin-bottom:6px; }
+  .sheet .field .val, .sheet .field input, .sheet .field select{ font-size:16.5px; font-weight:600; color:var(--navy); border-bottom-color:#b9bfce; padding-bottom:7px; min-height:1.5em; line-height:1.45; }
+  .sheet .meta .val{ font-size:16px; font-weight:600; color:var(--navy); }
+  .sheet .grid{ gap:20px 24px; }
+  .sheet .section-title{ font-size:18px; font-weight:700; color:var(--navy); margin-top:30px; }
+  .sheet .box label{ font-size:12.5px; font-weight:600; color:#4a5070; }
+  .sheet .box .value{ font-size:22px; }
+  .sheet .addons tbody td{ font-size:14.5px; padding:10px 14px; }
+  .sheet .addons thead th{ font-size:12.5px; }
+  .sheet .at-table td{ font-size:14px; } .sheet .at-label{ font-size:14px; }
+
   @media print{ body{ padding:0; background:#fff; } .section-title::before{ -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
 
   /* ===== Client response (accept / decline) ===== */

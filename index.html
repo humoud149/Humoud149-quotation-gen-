@@ -3892,6 +3892,19 @@ var qrcode = function() {
   .quote-table td.qno{ white-space: nowrap; }
   .quote-table td.row-actions{ white-space: normal; min-width: 210px; max-width: 260px; text-align: right; }
   .quote-table td.row-actions button{ margin: 3px 0 3px 6px; }
+
+  /* ===== Readability pass: clearer labels, larger values ===== */
+  .sheet .field label, .sheet .meta label{ font-size:13px; font-weight:600; color:#4a5070; margin-bottom:6px; }
+  .sheet .field .val, .sheet .field input, .sheet .field select{ font-size:16.5px; font-weight:600; color:var(--navy); border-bottom-color:#b9bfce; padding-bottom:7px; min-height:1.5em; line-height:1.45; }
+  .sheet .meta .val{ font-size:16px; font-weight:600; color:var(--navy); }
+  .sheet .grid{ gap:20px 24px; }
+  .sheet .section-title{ font-size:18px; font-weight:700; color:var(--navy); margin-top:30px; }
+  .sheet .box label{ font-size:12.5px; font-weight:600; color:#4a5070; }
+  .sheet .box .value{ font-size:22px; }
+  .sheet .addons tbody td{ font-size:14.5px; padding:10px 14px; }
+  .sheet .addons thead th{ font-size:12.5px; }
+  .sheet .at-table td{ font-size:14px; } .sheet .at-label{ font-size:14px; }
+
   @media (prefers-reduced-motion: reduce){
     *{ transition: none !important; animation: none !important; }
   }
