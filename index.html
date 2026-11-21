@@ -3870,6 +3870,7 @@ var qrcode = function() {
   .list-filters{ display:flex; gap: 10px; align-items:center; flex-wrap: wrap; margin: 0 0 14px; }
   .list-filters select{ border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13.5px; background: #fff; color: var(--ink); }
   .mine-toggle{ font-size: 13.5px; color: var(--ink); display:flex; align-items:center; gap: 6px; cursor: pointer; }
+  .stage-sub{ font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
   .stage-chip, .stage-select{ font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 4px 10px; border: 1px solid transparent; }
   .stage-select{ cursor: pointer; padding-right: 6px; }
   .stage-open{ background: var(--navy-soft); color: var(--navy); }
@@ -3883,6 +3884,16 @@ var qrcode = function() {
   @media (prefers-reduced-motion: reduce){
     *{ transition: none !important; animation: none !important; }
   }
+
+  /* ===== Acceptance statement + policy-wording QR (bottom of every quotation) ===== */
+  .accept-note{ margin: 24px 0 10px; padding: 16px 20px 14px; background: var(--cream); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 8px; break-inside: avoid; page-break-inside: avoid; }
+  .accept-note p{ margin: 0 0 10px; font-size: 12.5px; line-height: 1.7; color: var(--navy); }
+  .accept-note .an-en{ font-weight: 500; text-align: left; }
+  .accept-note .an-ar{ font-size: 13.5px; text-align: right; }
+  .accept-note .an-qr{ display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 4px; direction: ltr; }
+  .accept-note .an-qr-cap{ font-size: 12px; line-height: 1.5; color: var(--muted); text-align: right; }
+  .accept-note .wording-qr{ width: 96px; height: 96px; background: #fff; padding: 2px; border: 1px solid var(--line); border-radius: 4px; image-rendering: pixelated; }
+  @media print{ .accept-note{ -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style>
 </head>
 <body>
@@ -4199,6 +4210,15 @@ var qrcode = function() {
       <div class="sign-row">
         <div class="field"><label data-i18n="lblPreparedBy">Prepared By</label><input type="text" id="preparedBy" /></div>
         <div class="field"><label data-i18n="lblContactNumber">Contact Number</label><input type="text" id="contactNumber" class="ltr-field" placeholder="+965 ..." /></div>
+      </div>
+
+      <div class="accept-note" id="acceptNote">
+        <p class="an-en" dir="ltr">By accepting this Motor Comprehensive Insurance Quotation, the Insured confirms having read, understood, and agreed to the General Terms and Conditions, Exclusions, Limitations, and Policy Provisions applicable to the Motor Insurance Policy. The complete policy wording is available via the QR code provided below.</p>
+        <p class="an-ar" dir="rtl">مجرد قبول عرض سعر تأمين المركبات الشامل هذا، يُقرّ المؤمن له بأنه قد اطّلع على الشروط والأحكام العامة، والاستثناءات، والقيود، وأحكام وثيقة التأمين الخاصة بتأمين المركبات، وفهمها ووافق عليها. كما يمكن الاطلاع على النص الكامل لوثيقة التأمين من خلال رمز الاستجابة السريعة (QR Code) الموضح أدناه.</p>
+        <div class="an-qr">
+          <img class="wording-qr" alt="QR code: full policy wording" />
+          <span class="an-qr-cap">Full policy wording<br><span dir="rtl">النص الكامل لوثيقة التأمين</span></span>
+        </div>
       </div>
 
       <div class="signature-row">
@@ -4991,17 +5011,26 @@ async function loadQuoteList(){
     const stageCell = canStage
       ? `<select class="stage-select stage-${stage}" onchange="changeStage('${q.id}', this)" aria-label="Stage">${Object.keys(QUOTE_STAGES).map(k => `<option value="${k}"${k === stage ? ' selected' : ''}>${QUOTE_STAGES[k]}</option>`).join('')}</select>`
       : `<span class="stage-chip stage-${stage}">${QUOTE_STAGES[stage]}</span>`;
+    const REASONS = { price: 'price too high', competitor: 'found another offer', not_needed: 'no longer needs insurance', other: 'other reason' };
+    const shortDate = iso => { try { return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); } catch(e){ return ''; } };
+    let stageInfo = '';
+    if (q.response === 'accepted') stageInfo = 'Accepted online by ' + escapeHtml(q.response_name || 'client') + ', ' + shortDate(q.responded_at);
+    else if (q.response === 'declined') stageInfo = 'Declined online, ' + shortDate(q.responded_at) + (q.response_reason ? ' (' + (REASONS[q.response_reason] || '') + ')' : '');
+    else if (q.view_count > 0) stageInfo = 'Viewed ' + q.view_count + (q.view_count === 1 ? ' time' : ' times') + ', last ' + shortDate(q.last_viewed_at);
+    else if (stage === 'sent') stageInfo = 'Not opened yet';
+    const stageSub = stageInfo ? `<div class="stage-sub">${stageInfo}</div>` : '';
     rows += `
       <tr data-type="${q.quote_type}" data-stage="${stage}" data-mine="${isMine ? '1' : '0'}">
         <td class="qno" data-label="Quotation No.">${q.quote_no || '—'}${langTag}</td>
         <td data-label="Type"><span class="type-tag ${q.quote_type}">${typeLabel}</span></td>
         <td data-label="Client">${escapeHtml(clientOrCompany)}</td>
         <td data-label="Prepared By">${escapeHtml(preparedBy)}</td>
-        <td data-label="Stage">${stageCell}</td>
+        <td data-label="Stage">${stageCell}${stageSub}</td>
         <td data-label="Date">${dateStr}</td>
         <td class="row-actions" data-label="">
           <button class="edit-btn" onclick="editQuotation('${q.id}')">Edit</button>
           <button class="edit-btn" onclick="duplicateQuotation('${q.id}')" title="Start a new quotation from this one">Duplicate</button>
+          ${q.quote_no ? `<button class="edit-btn" onclick="window.open(getSiteBaseUrl() + 'view.html?id=${q.id}', '_blank', 'noopener')" title="Open the page the client sees">Client page</button>` : ''}
           ${currentUserIsAdmin ? `<button class="delete-btn" onclick="deleteQuotation('${q.id}')">Delete</button>` : ''}
         </td>
       </tr>`;
@@ -5124,7 +5153,19 @@ function getSiteBaseUrl(){
   return window.location.origin + dir;
 }
 
+
+// Policy-wording QR (same file the "Policy Wording" button opens)
+function renderWordingQr(){
+  const url = getSiteBaseUrl() + 'policy-wording.pdf';
+  try{
+    const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+    const src = qr.createDataURL(4, 4);
+    document.querySelectorAll('.wording-qr').forEach(img => { img.src = src; });
+  } catch(err){ console.error('Could not render policy-wording QR:', err); document.querySelectorAll('.accept-note .an-qr').forEach(e => e.style.display = 'none'); }
+}
+
 async function renderQrCode(){
+  renderWordingQr();
   const img = document.getElementById('qrImage');
   const wrap = document.querySelector('.qr-wrap');
   if (!img || !currentQuotationId) return;

@@ -661,8 +661,9 @@ function applyDateFilter(){
 
 const EXPORT_HEADERS = ['Quote No','Type','Status','Stage','Client Name','Vehicle Make','Vehicle Model','Vehicle Year',
   'Chassis No (VIN)','Plate Number','Sum Insured','Rate %','Base Premium','Add-ons Total','Total Premium',
-  'Repair Location','Policy Type','Language','Prepared By','Created At','Last Updated'];
-const EXPORT_NUMERIC = { 'Sum Insured':'#,##0', 'Rate %':'0.00', 'Base Premium':'#,##0.00', 'Add-ons Total':'#,##0.00', 'Total Premium':'#,##0.00' };
+  'Repair Location','Policy Type','Language','Prepared By','Created At','Last Updated',
+  'Times Viewed','First Viewed','Last Viewed','Client Response','Response By','Response Reason','Responded At'];
+const EXPORT_NUMERIC = { 'Sum Insured':'#,##0', 'Rate %':'0.00', 'Base Premium':'#,##0.00', 'Add-ons Total':'#,##0.00', 'Total Premium':'#,##0.00', 'Times Viewed':'0' };
 const STAGE_NAMES = { open:'Open', sent:'Sent', accepted:'Accepted', expired:'Expired', lost:'Lost' };
 
 // One quotation -> one export row (same order as EXPORT_HEADERS). Numbers stay numbers.
@@ -677,7 +678,10 @@ function exportRowValues(q){
     q.vin || d.chassisNo || '', d.plateNumber || '',
     num(d.sumInsured), num(d.rate), num(d.basePremium), addons, num(d.totalPremium),
     d.repairLocation || '', d.policyType || '', d.language === 'ar' ? 'Arabic' : 'English',
-    q.created_by_email || '', q.created_at || '', q.updated_at || ''
+    q.created_by_email || '', q.created_at || '', q.updated_at || '',
+    q.view_count || 0, q.first_viewed_at || '', q.last_viewed_at || '',
+    q.response === 'accepted' ? 'Accepted' : q.response === 'declined' ? 'Declined' : '',
+    q.response_name || '', q.response_reason || '', q.responded_at || ''
   ];
 }
 
@@ -892,7 +896,10 @@ async function exportDashboardExcel(){
   pipe.getCell(11,2).value = s.quotes.length ? tot.accepted / s.quotes.length : 0; pipe.getCell(11,2).numFmt = '0.0%';
   pipe.getCell(12,1).value = 'Accepted, share of decided (accepted + lost + expired)';
   pipe.getCell(12,2).value = decided ? tot.accepted / decided : 0; pipe.getCell(12,2).numFmt = '0.0%';
-  pipe.getCell(11,1).font = pipe.getCell(12,1).font = { name:'Arial', size:10, bold:true };
+  const sentQ = s.quotes.filter(q => stageOf(q) !== 'open');
+  pipe.getCell(13,1).value = 'Opened by the client, share of sent';
+  pipe.getCell(13,2).value = sentQ.length ? sentQ.filter(q => (q.view_count || 0) > 0).length / sentQ.length : 0; pipe.getCell(13,2).numFmt = '0.0%';
+  pipe.getCell(11,1).font = pipe.getCell(12,1).font = pipe.getCell(13,1).font = { name:'Arial', size:10, bold:true };
 
   const byUserStage = {};
   s.quotes.forEach(q => {
@@ -1096,7 +1103,12 @@ function renderPipeline(quotes){
   const decided = c.accepted + c.lost + c.expired;
   const winRate = decided ? Math.round(c.accepted / decided * 100) + '%' : '—';
   const accAll = quotes.length ? Math.round(c.accepted / quotes.length * 100) + '%' : '—';
-  html += `<div class="pipe-sum">Accepted of all quotations: <b>${accAll}</b><br>Accepted of decided (accepted, lost, expired): <b>${winRate}</b></div>`;
+  const sentOnes = quotes.filter(q => (q.stage || 'open') !== 'open');
+  const opened = sentOnes.filter(q => (q.view_count || 0) > 0).length;
+  const openRate = sentOnes.length ? Math.round(opened / sentOnes.length * 100) + '%' : '\u2014';
+  const onlineAcc = quotes.filter(q => q.response === 'accepted').length;
+  const onlineDec = quotes.filter(q => q.response === 'declined').length;
+  html += `<div class="pipe-sum">Accepted of all quotations: <b>${accAll}</b><br>Accepted of decided (accepted, lost, expired): <b>${winRate}</b><br>Opened by the client: <b>${opened} of ${sentOnes.length}</b> sent (${openRate})<br>Answered online: <b>${onlineAcc}</b> accepted, <b>${onlineDec}</b> declined</div>`;
   box.innerHTML = html;
 }
 
