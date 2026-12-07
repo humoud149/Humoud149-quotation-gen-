@@ -5947,140 +5947,153 @@ async function updateRateHint(){
 }
 /* ===== Make / Model pick-lists (type to search, or choose "not in list") ===== */
 const VEHICLE_DATA_RAW = `Acura|MDX;RDX;TLX;ILX;RLX;NSX;ZDX;Integra;TSX;RL
-Aion|S;Y;V;LX;LX Plus;UT;Hyper GT;Hyper SSR;Hyper HT
+Aion|S;Y;V;LX;LX Plus;UT;Hyper GT;Hyper SSR;Hyper HT;ES;i60;N60
+Aito|M5;M7;M8;M9
 Alfa Romeo|Giulia;Giulia Quadrifoglio;Stelvio;Stelvio Quadrifoglio;Tonale;Giulietta;MiTo;4C;8C;159;Brera;Spider;Junior
 Arcfox|Alpha S;Alpha T;Kaola;Polar Fox
-Aston Martin|Vantage;Vantage F1 Edition;DB11;DB12;DBS;DBS Superleggera;DBX;DBX707;Rapide;Rapide S;Valkyrie;Valhalla;Vanquish;Virage;DB9
-Audi|A1;A3;A3 Sedan;S3;RS3;A4;A4 Allroad;S4;RS4;A5;A5 Sportback;S5;RS5;A6;A6 Allroad;S6;RS6 Avant;A7;S7;RS7;A8;A8 L;S8;Q2;Q3;Q3 Sportback;RS Q3;Q4 e-tron;Q5;Q5 Sportback;SQ5;Q7;SQ7;Q8;SQ8;RS Q8;e-tron;e-tron GT;RS e-tron GT;Q6 e-tron;Q8 e-tron;TT;TTS;TT RS;R8;R8 V10 Performance;R8 GT
+Aston Martin|Vantage;Vantage F1 Edition;DB11;DB12;DBS;DBS Superleggera;DBX;DBX707;Rapide;Rapide S;Valkyrie;Valhalla;Vanquish;Virage;DB9;DBX S;Vantage S
+Audi|A1;A3;A3 Sedan;S3;RS3;A4;A4 Allroad;S4;RS4;A5;A5 Sportback;S5;RS5;A6;A6 Allroad;S6;RS6 Avant;A7;S7;RS7;A8;A8 L;S8;Q2;Q3;Q3 Sportback;RS Q3;Q4 e-tron;Q5;Q5 Sportback;SQ5;Q7;SQ7;Q8;SQ8;RS Q8;e-tron;e-tron GT;RS e-tron GT;Q6 e-tron;Q8 e-tron;TT;TTS;TT RS;R8;R8 V10 Performance;R8 GT;A5 Avant;S5 Avant;A6 e-tron;A6 Avant e-tron;S6 e-tron;Q6 Sportback e-tron;SQ6 e-tron
 Avatr|06;07;11;12
 BAIC|X35;X55;X75;X7;BJ30;BJ40;BJ40 Plus;BJ60;BJ80;D20;D50;D60;D70;D80;EC3;EC5;EU5;EU7;EX5;U5;U7
 Baojun|RS-5;RS-3;RM-5;730;510;360;310;E100;E200;KiWi EV;Yep
 Bentley|Continental GT;Continental GT Speed;Continental GT Mulliner;Continental GTC;Flying Spur;Flying Spur Speed;Flying Spur Mulliner;Bentayga;Bentayga Speed;Bentayga EWB;Bentayga Azure;Mulsanne;Mulsanne Speed;Arnage;Azure
 Bestune|T55;T77;T99;B70;B90;NAT;E01;T33;T90;B50;X80;X40
-BMW|116i;118i;120i;218i;220i;M2;M240i;228i Gran Coupe;316i;318i;320i;330i;340i;M340i;M3;M3 Competition;M3 CS;430i;M4;M4 Competition;M4 CSL;520i;523i;528i;530i;540i;M550i;M5;M5 Competition;M5 CS;630i;640i;650i;M6;730i;735i;740i;740Li;750i;750Li;760i;760Li;M760Li;i4;i4 M50;i5;i5 M60;i7;i7 M70;iX;iX M60;iX1;iX3;X1;X2;X3;X3 M;X4;X4 M;X5;X5 M;X5 M Competition;X6;X6 M;X6 M Competition;X7;X7 M60i;XM;XM Label;Z4;Z4 M40i;8 Series;840i;M850i;M8;M8 Competition;Alpina B7;Alpina XB7;Alpina B8;Alpina B5;i3;i8;M1;Z3;Z8
+BMW|116i;118i;120i;218i;220i;M2;M240i;228i Gran Coupe;316i;318i;320i;330i;340i;M340i;M3;M3 Competition;M3 CS;430i;M4;M4 Competition;M4 CSL;520i;523i;528i;530i;540i;M550i;M5;M5 Competition;M5 CS;630i;640i;650i;M6;730i;735i;740i;740Li;750i;750Li;760i;760Li;M760Li;i4;i4 M50;i5;i5 M60;i7;i7 M70;iX;iX M60;iX1;iX3;X1;X2;X3;X3 M;X4;X4 M;X5;X5 M;X5 M Competition;X6;X6 M;X6 M Competition;X7;X7 M60i;XM;XM Label;Z4;Z4 M40i;8 Series;840i;M850i;M8;M8 Competition;Alpina B7;Alpina XB7;Alpina B8;Alpina B5;i3;i8;M1;Z3;Z8;i5 Touring;X5 50e;X3 30;M5 Touring;M2 CS;M3 Touring;2 Series Gran Coupe
 Brilliance|V3;V5;V6;V7;H230;H320;H330;H530;FRV;FSV;Zunchi;Junjie
 Bugatti|Chiron;Chiron Super Sport;Veyron;Veyron Super Sport;Divo;Centodieci;Mistral;Tourbillon
 Buick|Enclave;Envision;Encore;Encore GX;LaCrosse;Regal;Verano;Envista;Park Avenue
-BYD|Atto 3;Atto 2;Dolphin;Seal;Seal U;Seal 06;Han;Tang;Song Plus;Song Pro;Song Max;Qin Plus;Qin Pro;Yuan Plus;Yuan Pro;Destroyer 05;Sealion 6;Sealion 7;Shark 6;F3;S6;L3;E2;E5;E6
-Cadillac|Escalade;Escalade ESV;Escalade V;CT4;CT4-V Blackwing;CT5;CT5-V Blackwing;CT6;XT4;XT5;XT6;XTS;ATS;CTS;SRX;Lyriq;Optiq;Vistiq;Celestiq;Eldorado;Seville
-Changan|CS35;CS35 Plus;CS55;CS55 Plus;CS75;CS75 Plus;CS85;CS95;UNI-T;UNI-K;UNI-V;UNI-S;UNI-Z;Eado;Eado Plus;Alsvin;Hunter;Hunter Plus;Lumin;Raeton;CX70;Benni;Oshan X5;Oshan X7;Oshan Z6;Kaicene F70;Qiyuan A05;Qiyuan A07
-Chery|Tiggo 2;Tiggo 2 Pro;Tiggo 4;Tiggo 4 Pro;Tiggo 7;Tiggo 7 Pro;Tiggo 7 Pro Max;Tiggo 8;Tiggo 8 Pro;Tiggo 8 Pro Max;Tiggo 9;Arrizo 5;Arrizo 6;Arrizo 8;Arrizo 5 Plus;QQ;Eastar;Fulwin;Cowin;Tiggo 5;Tiggo 3;Tiggo 5x;Tiggo X
-Chevrolet|Tahoe;Suburban;Silverado;Silverado ZR2;Colorado;Traverse;Blazer;Equinox;Trax;Trailblazer;Captiva;Groove;Malibu;Impala;Cruze;Aveo;Spark;Optra;Camaro;Camaro SS;Camaro ZL1;Corvette Stingray;Corvette Z06;Corvette ZR1;Corvette E-Ray;Orlando;Onix;Sail;Bolt;Bolt EUV;Lumina;Express;Avalanche;Montana;Tracker;Monza;Cavalier
+BYD|Atto 3;Atto 2;Dolphin;Seal;Seal U;Seal 06;Han;Tang;Song Plus;Song Pro;Song Max;Qin Plus;Qin Pro;Yuan Plus;Yuan Pro;Destroyer 05;Sealion 6;Sealion 7;Shark 6;F3;S6;L3;E2;E5;E6;Ti7;Sealion 5;Sealion 8;Seal 7;Seal 08;Atto 1;Atto 8;Tang L;Tang 9;Han L;Han 9;Dolphin Surf;Seagull
+Cadillac|Escalade;Escalade ESV;Escalade V;CT4;CT4-V Blackwing;CT5;CT5-V Blackwing;CT6;XT4;XT5;XT6;XTS;ATS;CTS;SRX;Lyriq;Optiq;Vistiq;Celestiq;Eldorado;Seville;Lyriq-V;Escalade IQ;Escalade IQL
+Changan|CS35;CS35 Plus;CS55;CS55 Plus;CS75;CS75 Plus;CS85;CS95;UNI-T;UNI-K;UNI-V;UNI-S;UNI-Z;Eado;Eado Plus;Alsvin;Hunter;Hunter Plus;Lumin;Raeton;CX70;Benni;Oshan X5;Oshan X7;Oshan Z6;Kaicene F70;Qiyuan A05;Qiyuan A07;Nevo Q05;Nevo A06;Nevo E07
+Chery|Tiggo 2;Tiggo 2 Pro;Tiggo 4;Tiggo 4 Pro;Tiggo 7;Tiggo 7 Pro;Tiggo 7 Pro Max;Tiggo 8;Tiggo 8 Pro;Tiggo 8 Pro Max;Tiggo 9;Arrizo 5;Arrizo 6;Arrizo 8;Arrizo 5 Plus;QQ;Eastar;Fulwin;Cowin;Tiggo 5;Tiggo 3;Tiggo 5x;Tiggo X;Tiggo 9 C-DM;Tiggo 7L;Tiggo 5 Pro;Tiggo V;Fulwin A9;Fulwin T9L
+Chevrolet|Tahoe;Suburban;Silverado;Silverado ZR2;Colorado;Traverse;Blazer;Equinox;Trax;Trailblazer;Captiva;Groove;Malibu;Impala;Cruze;Aveo;Spark;Optra;Camaro;Camaro SS;Camaro ZL1;Corvette Stingray;Corvette Z06;Corvette ZR1;Corvette E-Ray;Orlando;Onix;Sail;Bolt;Bolt EUV;Lumina;Express;Avalanche;Montana;Tracker;Monza;Cavalier;Silverado EV;Equinox EV;Blazer EV
 Chrysler|300C;300S;Pacifica;Voyager;Grand Voyager;Sebring;Aspen;PT Cruiser;200;Town & Country
 Citroen|C1;C3;C3 Aircross;C4;C4 Cactus;C4 X;C5;C5 Aircross;C5 X;C-Elysee;Berlingo;SpaceTourer;Jumpy;Jumper;DS3;DS4;DS5
 Cupra|Formentor;Formentor VZ;Leon;Born;Ateca;Tavascan;Terramar
 Dacia|Duster;Logan;Sandero;Sandero Stepway;Jogger;Spring;Bigster;Dokker
 Daihatsu|Terios;Rocky;Sirion;Gran Max;Xenia;Ayla;Mira;Copen;Taft;Tanto;Hijet;Charade
-Deepal|S05;S07;SL03;L07;G318
-Denza|D9;N7;N8;Z9 GT
+Deepal|S05;S07;SL03;L07;G318;E07
+Denza|D9;N7;N8;Z9 GT;B5;B5 Leopard;B8;N8L;N9;Z;Z9
 DFSK|Glory 580;Glory 500;Glory 330;C35;C37;K01;K05;K07;V21;V27;V29
 Dodge|Charger;Charger Hellcat;Charger SRT;Challenger;Challenger Hellcat;Challenger SRT;Durango;Durango SRT;Durango Hellcat;Journey;Caravan;Grand Caravan;Nitro;Avenger;Viper;Dart;Hornet
-Dongfeng|Rich 6;Rich 7;Nano Box;Mengshi 917;AX7;A9;Aeolus Haoji;Aeolus Yixuan;Joyear X3;Joyear X5;Ruiqi 6;Ruiqi 7
+Dongfeng|Rich 6;Rich 7;Nano Box;Mengshi 917;AX7;A9;Aeolus Haoji;Aeolus Yixuan;Joyear X3;Joyear X5;Ruiqi 6;Ruiqi 7;A30;A60 Max;D60 Plus;E70;EX1;Mage;Mage L7;Nammi;Nammi 06;Nammi Box;Vigo;007;008;Huge;Shine GS;M-NV
 DS Automobiles|DS 3;DS 4;DS 7;DS 9
-Exeed|TXL;VX;LX;RX;TX;Sterra ES;Sterra ET
+Exeed|TXL;VX;LX;RX;TX;Sterra ES;Sterra ET;EX6;ES GT
+Exlantix|ES;ET;ES7;MX
 FAW|V2;V5;V80;Vita;Jiefang;J6;J7;Xiali N3;Xiali N5;Xiali N7
 Ferrari|296 GTB;296 GTS;296 Speciale;SF90 Stradale;SF90 Spider;812 Superfast;812 GTS;812 Competizione;F8 Tributo;F8 Spider;Roma;Roma Spider;Portofino;Portofino M;Purosangue;12Cilindri;12Cilindri Spider;488 GTB;488 Spider;488 Pista;GTC4Lusso;California;California T;458 Italia;458 Spider;F12 Berlinetta;LaFerrari;Daytona SP3;Amalfi;F80
 Fiat|500;500X;500L;500e;Panda;Tipo;Punto;Doblo;Fiorino;Ducato;Egea;Linea;Bravo;Uno;Strada;Pulse;Fastback;Freemont;Scudo;Grande Panda
-Ford|Mustang;Mustang GT;Mustang Mach 1;Mustang Shelby GT500;Mustang Mach-E;Explorer;Explorer ST;Expedition;Expedition Max;Edge;Escape;Bronco;Bronco Sport;Raptor;F-150;F-150 Raptor;F-150 Lightning;F-250;F-350;Ranger;Ranger Raptor;Everest;Territory;EcoSport;Focus;Fusion;Taurus;Fiesta;Figo;Transit;Transit Custom;E-Series;Flex;Puma;Kuga;GT;Maverick;Crown Victoria;Thunderbird
-Forthing|T5;T5 EVO;U-Tour;Friday;Yacht;S50;Lingzhi
+Ford|Mustang;Mustang GT;Mustang Mach 1;Mustang Shelby GT500;Mustang Mach-E;Explorer;Explorer ST;Expedition;Expedition Max;Edge;Escape;Bronco;Bronco Sport;Raptor;F-150;F-150 Raptor;F-150 Lightning;F-250;F-350;Ranger;Ranger Raptor;Everest;Territory;EcoSport;Focus;Fusion;Taurus;Fiesta;Figo;Transit;Transit Custom;E-Series;Flex;Puma;Kuga;GT;Maverick;Crown Victoria;Thunderbird;Ranger PHEV;Ranger Super Duty;Mustang GTD;Mustang Dark Horse;Explorer Active
+Forthing|T5;T5 EVO;U-Tour;Friday;Yacht;S50;Lingzhi;S60;S7
 Foton|Tunland;Tunland G7;Tunland G9;Tunland E5;Tunland V7;View C1;View C2;View CS2;Toano;Gratour;Sauvana;Midi;Thunder;Aumark;Auman;Ollin
+Freelander|7;8
 Freightliner|Cascadia;M2 106;M2 112;Coronado;Columbia;Century
 Fuso|Canter;Fighter;Super Great;Rosa
-GAC|GS3;GS3 Emzoom;GS4;GS4 Plus;GS5;GS7;GS8;GN6;GN8;GA3;GA4;GA6;GA8;M6;M8;M8 Master;Emkoo;Emzoom;Empow
+GAC|GS3;GS3 Emzoom;GS4;GS4 Plus;GS5;GS7;GS8;GN6;GN8;GA3;GA4;GA6;GA8;M6;M8;M8 Master;Emkoo;Emzoom;Empow;GS4 Max;Yue 7
 GAZ|Gazelle;Gazelle Next;Sobol;Valdai;Siber;Volga;Gazon Next;3302;2705
-Geely|Coolray;Azkarra;Emgrand;Emgrand 7;Emgrand GS;Okavango;Tugella;Monjaro;Starray;Geometry C;Geometry E;Galaxy E5;Galaxy L7;Preface;GX3 Pro;Atlas;Xingyue L
+Geely|Coolray;Azkarra;Emgrand;Emgrand 7;Emgrand GS;Okavango;Tugella;Monjaro;Starray;Geometry C;Geometry E;Galaxy E5;Galaxy L7;Preface;GX3 Pro;Atlas;Xingyue L;EX2;EX5;EX5 EM-i;Starray EM-i;Cityray;Monjaro EM-i;M9
 Genesis|G70;G80;G90;GV60;GV70;GV80;GV80 Coupe;G80 Electrified
-GMC|Yukon;Yukon XL;Yukon Denali;Sierra;Sierra Denali;Sierra AT4;Acadia;Terrain;Canyon;Savana;Hummer EV;Envoy;Arcadia
+GMC|Yukon;Yukon XL;Yukon Denali;Sierra;Sierra Denali;Sierra AT4;Acadia;Terrain;Canyon;Savana;Hummer EV;Envoy;Arcadia;Sierra EV
 Great Wall|Wingle 3;Wingle 5;Wingle 6;Wingle 7;Hover H3;Hover H5;Hover H6;Voleex C30;Deer;Florid;Cowry;Steed
-GWM|Poer;Cannon;Wingle 5;Wingle 7;Ora 03;Ora Good Cat;Ora Funky Cat;Ora Lightning Cat;Ora Ballet Cat;Ora Punk Cat;Tank 300;Tank 500
+GWM|Poer;Cannon;Wingle 5;Wingle 7;Ora 03;Ora Good Cat;Ora Funky Cat;Ora Lightning Cat;Ora Ballet Cat;Ora Punk Cat;Tank 300;Tank 500;Cannon Alpha;Cannon Hi4-T
 Haima|Haima 3;Haima 7;M3;M5;S5;S7
-Haval|H2;H4;H6;H6 GT;H6 HEV;H7;H8;H9;Jolion;Jolion Pro;Dargo;Big Dog;Raptor;F7;F7x;M6;H5
+Haval|H2;H4;H6;H6 GT;H6 HEV;H7;H8;H9;Jolion;Jolion Pro;Dargo;Big Dog;Raptor;F7;F7x;M6;H5;H6L;Jolion Max
 Hino|300;500;700;Dutro;Ranger;Profia
-Honda|Accord;Civic;Civic Type R;City;Jazz;HR-V;CR-V;Pilot;Odyssey;Passport;Ridgeline;Insight;BR-V;Amaze;Brio;Fit;ZR-V;e:Ny1;Prologue;S2000;NSX;Legend
-Hongqi|H5;H7;H9;HS3;HS5;HS7;HS9;E-HS9;E-QM5;L5
+Honda|Accord;Civic;Civic Type R;City;Jazz;HR-V;CR-V;Pilot;Odyssey;Passport;Ridgeline;Insight;BR-V;Amaze;Brio;Fit;ZR-V;e:Ny1;Prologue;S2000;NSX;Legend;Prelude;WR-V;CR-V e:HEV;Civic e:HEV
+Hongqi|H5;H7;H9;HS3;HS5;HS7;HS9;E-HS9;E-QM5;L5;H6;H9 PHEV;Guoya
 Hummer|H1;H2;H3
 Hyptec|HT;GT;SSR
-Hyundai|Elantra;Sonata;Accent;Azera;Grandeur;i10;i20;i30;i30 N;Veloster;Veloster N;Kona;Kona N;Creta;Tucson;Santa Fe;Palisade;Venue;Bayon;Stargazer;Staria;H1;H100;Starex;Porter;Genesis Coupe;Ioniq;Ioniq 5;Ioniq 5 N;Ioniq 6;Nexo;Santa Cruz;Casper;Mighty;County;HD 78;Universe;Solati
+Hyundai|Elantra;Sonata;Accent;Azera;Grandeur;i10;i20;i30;i30 N;Veloster;Veloster N;Kona;Kona N;Creta;Tucson;Santa Fe;Palisade;Venue;Bayon;Stargazer;Staria;H1;H100;Starex;Porter;Genesis Coupe;Ioniq;Ioniq 5;Ioniq 5 N;Ioniq 6;Nexo;Santa Cruz;Casper;Mighty;County;HD 78;Universe;Solati;Ioniq 9;Inster;Elantra N;Santa Fe Hybrid
+iCaur|V23;V25;V27;03;03T
+IM Motors|L6;L7;LS6;LS7
 Infiniti|QX80;QX60;QX56;QX55;QX50;QX70;Q50;Q60;Q70;Q30;QX30;EX35;FX35;FX50;G37
 International|LT;RH;HV;HX;MV;CV;LoneStar;ProStar;TranStar;WorkStar;PayStar
 Isuzu|D-Max;MU-X;Trooper;NPR;NQR;FRR;FVR;Elf;Giga;Rodeo
 Iveco|Daily;Eurocargo;Stralis;Trakker;S-Way;T-Way;X-Way
 JAC|J4;J7;S2;S3;S4;S5;S7;T6;T8;T9;JS2;JS3;JS4;JS6;JS8;JS9;iEV7S;iEV6E
-Jaecoo|J5;J6;J7;J8;J7 SHS
+Jaecoo|J5;J6;J7;J8;J7 SHS;5;6;7;7 SHS;8;8 SHS;J9;J3
 Jaguar|F-Pace;F-Pace SVR;E-Pace;I-Pace;XE;XF;XJ;F-Type;F-Type R;F-Type SVR;XK;S-Type;X-Type
-Jeep|Wrangler;Wrangler Rubicon;Wrangler Rubicon 392;Wrangler Unlimited;Gladiator;Grand Cherokee;Grand Cherokee L;Grand Cherokee Trackhawk;Grand Cherokee SRT;Grand Cherokee 4xe;Cherokee;Compass;Renegade;Commander;Wagoneer;Grand Wagoneer;Avenger;Patriot;Liberty;Meridian
-Jetour|X70;X70 Plus;X70 Coupe;X90;X90 Plus;X95;Dashing;T2;T1;T2 i-DM;Traveller;Shanhai L7;Shanhai L9;Shanhai T1;Shanhai T2;Shanhai T7
+Jeep|Wrangler;Wrangler Rubicon;Wrangler Rubicon 392;Wrangler Unlimited;Gladiator;Grand Cherokee;Grand Cherokee L;Grand Cherokee Trackhawk;Grand Cherokee SRT;Grand Cherokee 4xe;Cherokee;Compass;Renegade;Commander;Wagoneer;Grand Wagoneer;Avenger;Patriot;Liberty;Meridian;Recon;Wagoneer S
+Jetour|X70;X70 Plus;X70 Coupe;X90;X90 Plus;X95;Dashing;T2;T1;T2 i-DM;Traveller;Shanhai L7;Shanhai L9;Shanhai T1;Shanhai T2;Shanhai T7;G700
 JMC|Vigus;Vigus Pro;Vigus 5;Vigus 9;Baodian;Yuhu 3;Yuhu 5;Yuhu 7;Yuhu 9
 Kaiyi|X3;X3 Pro;E5;X7;Kunlun
 Kamaz|5320;43118;65115;6520;5490;65116
 Kenworth|T680;T880;W900;T800;T660;T370;T270;T170;K270;K370
 KGM|Torres;Torres EVX;Tivoli;Korando;Musso;Rexton;Actyon;Rexton Sports
-Kia|Rio;Cerato;Forte;K3;K5;Optima;K8;K900;Stinger;Picanto;Morning;Soul;Seltos;Sportage;Sorento;Carnival;Sedona;Telluride;Stonic;Niro;EV6;EV9;EV3;Mohave;Carens;Sonet;Syros;Pegas;Bongo;Cadenza;Quoris
+Kia|Rio;Cerato;Forte;K3;K5;Optima;K8;K900;Stinger;Picanto;Morning;Soul;Seltos;Sportage;Sorento;Carnival;Sedona;Telluride;Stonic;Niro;EV6;EV9;EV3;Mohave;Carens;Sonet;Syros;Pegas;Bongo;Cadenza;Quoris;K4;EV5;Carens Clavis;Sorento Hybrid
 Koenigsegg|Jesko;Gemera;Regera;CC850;Agera
 Lada|Niva;Niva Travel;Granta;Vesta;Largus;XRAY;Priora;Kalina;Samara;2107;2106;2114;2115;2110;2112;4x4;Urban;Niva Legend
 Lamborghini|Urus;Urus S;Urus Performante;Urus SE;Huracan;Huracan EVO;Huracan Tecnica;Huracan STO;Huracan Sterrato;Aventador;Aventador SVJ;Revuelto;Gallardo;Murcielago;Temerario;Sian
-Land Rover|Range Rover;Range Rover SV;Range Rover Sport;Range Rover Sport SVR;Range Rover Velar;Range Rover Evoque;Defender 90;Defender 110;Defender 130;Discovery;Discovery Sport;Freelander;LR3;LR4;Defender
-Lexus|LX 600;LX 570;LX 500d;GX 460;GX 550;LS 500;LS 500h;ES 250;ES 350;ES 300h;IS 200t;IS 300;IS 350;IS 500;GS 350;RX 350;RX 450h;RX 500h;NX 250;NX 350;NX 350h;UX 200;UX 250h;LC 500;LC 500 Convertible;RC 350;RC F;LM 350;LM 500h;LFA;TX 350;TX 500h
+Land Rover|Range Rover;Range Rover SV;Range Rover Sport;Range Rover Sport SVR;Range Rover Velar;Range Rover Evoque;Defender 90;Defender 110;Defender 130;Discovery;Discovery Sport;Freelander;LR3;LR4;Defender;Range Rover Electric;Range Rover SV Black;Defender Octa;Defender 130 Outbound;Range Rover Sport SV;Range Rover Sport SV Edition Two
+Leapmotor|T03;C10;C11;B10;B05
+Lepas|2;6;8;9
+Lexus|LX 600;LX 570;LX 500d;GX 460;GX 550;LS 500;LS 500h;ES 250;ES 350;ES 300h;IS 200t;IS 300;IS 350;IS 500;GS 350;RX 350;RX 450h;RX 500h;NX 250;NX 350;NX 350h;UX 200;UX 250h;LC 500;LC 500 Convertible;RC 350;RC F;LM 350;LM 500h;LFA;TX 350;TX 500h;LBX;RZ 450e;RX 350h;ES 350e;LS 350;LC 500h;NX 450h+;TZ
 Li Auto|L6;L7;L8;L9;Mega;i6;i8;One
 Lifan|X60;X70;X80;Solano;Breez;Myway;Cebrium;Smily;520;620;720;820;Foison
 Lincoln|Navigator;Aviator;Corsair;Nautilus;MKZ;MKX;MKC;MKT;Continental;Town Car
 Lotus|Emira;Evija;Eletre;Eletre R;Emeya;Evora;Exige;Elise;Esprit
 Lucid|Air;Air Sapphire;Gravity
-Lynk & Co|01;02;03;05;06;08;09
+Luxeed|S7;R7
+Lynk & Co|01;02;03;05;06;08;09;07;07 EM-P;07GT;10;900;Z20
+M-Hero|917;817;M-Hunter
 Mack|Anthem;Pinnacle;Granite;LR;MD;TerraPro
 Mahindra|Scorpio;Scorpio N;Scorpio Classic;XUV700;XUV500;XUV300;XUV400;Thar;Thar Roxx;Bolero;Bolero Neo;Marazzo;KUV100;TUV300;Alturas G4;Bolero Pik-Up;Jeeto;Supro;Xylo;Verito;Quanto;Armada;Commander;Maxx
 MAN|TGS;TGX;TGM;TGL;TGE
 Maserati|Ghibli;Quattroporte;Levante;Grecale;Grecale Trofeo;Grecale Folgore;GranTurismo;GranTurismo Trofeo;GranTurismo Folgore;GranCabrio;MC20;MC20 Cielo;MCPura;MC12
 Maxus|T60;T70;T90;D60;D90;D90 Pro;G10;G50;G90;V80;V90;Mifa 5;Mifa 7;Mifa 9;eDeliver 3;eDeliver 9
-Mazda|Mazda2;Mazda3;Mazda6;CX-3;CX-30;CX-5;CX-50;CX-60;CX-9;CX-90;MX-5;MX-30;BT-50;RX-8;CX-7;CX-8
+Mazda|Mazda2;Mazda3;Mazda6;CX-3;CX-30;CX-5;CX-50;CX-60;CX-9;CX-90;MX-5;MX-30;BT-50;RX-8;CX-7;CX-8;6e;CX-6e;EZ-6;CX-80
 McLaren|540C;570S;570GT;600LT;620R;650S;675LT;720S;720S Spider;750S;750S Spider;765LT;765LT Spider;GT;Artura;Artura Spider;GTS;P1;Senna;Elva;Speedtail;MP4-12C;W1
-Mercedes-Benz|A 200;A 250;A 35 AMG;A 45 AMG;CLA 200;CLA 250;CLA 35 AMG;CLA 45 AMG;C 180;C 200;C 250;C 300;C 43 AMG;C 63 AMG;C 63 S AMG;E 200;E 250;E 300;E 350;E 450;E 43 AMG;E 53 AMG;E 63 S AMG;CLS 350;CLS 450;CLS 53 AMG;CLS 63 AMG;S 350;S 450;S 500;S 580;S 63 AMG;S 680 Maybach;S 600 Maybach;GLA 200;GLA 250;GLA 35 AMG;GLA 45 AMG;GLB 200;GLB 250;GLC 200;GLC 250;GLC 300;GLC 43 AMG;GLC 63 AMG;GLC 63 S AMG;GLC Coupe;GLE 350;GLE 450;GLE 53 AMG;GLE 63 S AMG;GLE Coupe;GLS 450;GLS 500;GLS 580;GLS 63 AMG;GLS 600 Maybach;G 500;G 550;G 63 AMG;G 63 AMG 4x4 Squared;G 400d;EQA;EQB;EQC;EQE;EQE SUV;EQS;EQS SUV;SL 55 AMG;SL 63 AMG;SLC 200;SLK 200;AMG GT;AMG GT 43;AMG GT 63;AMG GT 63 S;AMG GT R;AMG GT Black Series;AMG SL;CLE 200;CLE 300;CLE 53 AMG;B 180;B 200;V 250;V 300;Vito;Sprinter;Viano;X-Class;ML 350;ML 500;GL 450;GL 500;R 350;CLK 350;S 400;C 350;E 500;SLS AMG;GLK 350;CL 500;CL 63 AMG
+Mercedes-Benz|A 200;A 250;A 35 AMG;A 45 AMG;CLA 200;CLA 250;CLA 35 AMG;CLA 45 AMG;C 180;C 200;C 250;C 300;C 43 AMG;C 63 AMG;C 63 S AMG;E 200;E 250;E 300;E 350;E 450;E 43 AMG;E 53 AMG;E 63 S AMG;CLS 350;CLS 450;CLS 53 AMG;CLS 63 AMG;S 350;S 450;S 500;S 580;S 63 AMG;S 680 Maybach;S 600 Maybach;GLA 200;GLA 250;GLA 35 AMG;GLA 45 AMG;GLB 200;GLB 250;GLC 200;GLC 250;GLC 300;GLC 43 AMG;GLC 63 AMG;GLC 63 S AMG;GLC Coupe;GLE 350;GLE 450;GLE 53 AMG;GLE 63 S AMG;GLE Coupe;GLS 450;GLS 500;GLS 580;GLS 63 AMG;GLS 600 Maybach;G 500;G 550;G 63 AMG;G 63 AMG 4x4 Squared;G 400d;EQA;EQB;EQC;EQE;EQE SUV;EQS;EQS SUV;SL 55 AMG;SL 63 AMG;SLC 200;SLK 200;AMG GT;AMG GT 43;AMG GT 63;AMG GT 63 S;AMG GT R;AMG GT Black Series;AMG SL;CLE 200;CLE 300;CLE 53 AMG;B 180;B 200;V 250;V 300;Vito;Sprinter;Viano;X-Class;ML 350;ML 500;GL 450;GL 500;R 350;CLK 350;S 400;C 350;E 500;SLS AMG;GLK 350;CL 500;CL 63 AMG;CLA 220;CLA 250+;CLA 350;GLA 250+;GLC 300e;GLC 350e;G 580;AMG GT XX;CLE 450;CLE Cabriolet;S 450 d;CLA Shooting Brake;GLC EQ
 Mercedes-Benz Trucks|Actros;Atego;Arocs;Axor;Unimog;Zetros;Econic;Antos
 Mercedes-Maybach|S 580;S 680;GLS 600;EQS 680;SL 680
-MG|MG3;MG4;MG5;MG6;MG ZS;MG ZS EV;MG HS;MG RX5;MG RX8;MG GT;MG One;MG Marvel R;MG Cyberster;MG T60;MG 7;MG HS PHEV;MG 5 Electric;MG ZST;MG S5 EV
+MG|MG3;MG4;MG5;MG6;MG ZS;MG ZS EV;MG HS;MG RX5;MG RX8;MG GT;MG One;MG Marvel R;MG Cyberster;MG T60;MG 7;MG HS PHEV;MG 5 Electric;MG ZST;MG S5 EV;S5;S9;ZS Hybrid+;HS Hybrid+;Cyberster;MGS6
 Mini|Cooper;Cooper S;John Cooper Works;Cooper SE;Countryman;Countryman John Cooper Works;Clubman;Paceman;Convertible;Aceman;Hardtop 4 Door
-Mitsubishi|Pajero;Pajero Sport;Montero Sport;Outlander;Outlander PHEV;ASX;Eclipse Cross;Attrage;Mirage;Lancer;L200;Xpander;Xpander Cross;Triton;Colt;Galant;Space Star
+Mitsubishi|Pajero;Pajero Sport;Montero Sport;Outlander;Outlander PHEV;ASX;Eclipse Cross;Attrage;Mirage;Lancer;L200;Xpander;Xpander Cross;Triton;Colt;Galant;Space Star;Destinator;Xforce
+Neta|V;X;S;GT;L;U
 NIO|ES6;ES7;ES8;EC6;EC7;ET5;ET5 Touring;ET7;EL6;EL7;EL8;ET9
-Nissan|Patrol;Patrol Nismo;Patrol Safari;Patrol Pickup;Pathfinder;X-Trail;Kicks;Qashqai;Juke;Sunny;Altima;Maxima;Sentra;Versa;Tiida;Navara;Frontier;Terra;Armada;Murano;Rogue;Z;370Z;GT-R;GT-R Nismo;Urvan;Magnite;Almera;Note;Leaf;Ariya;Titan;Xterra
-Omoda|C5;C9;E5;5;9
+Nissan|Patrol;Patrol Nismo;Patrol Safari;Patrol Pickup;Pathfinder;X-Trail;Kicks;Qashqai;Juke;Sunny;Altima;Maxima;Sentra;Versa;Tiida;Navara;Frontier;Terra;Armada;Murano;Rogue;Z;370Z;GT-R;GT-R Nismo;Urvan;Magnite;Almera;Note;Leaf;Ariya;Titan;Xterra;Tekton;Frontier Pro;Z Nismo
+Omoda|C5;C9;E5;5;9;4;7;7 SHS;9 SHS
 Opel|Astra;Corsa;Insignia;Mokka;Grandland;Crossland;Zafira;Vectra;Omega;Vivaro;Combo;Meriva;Adam;Antara
 Pagani|Huayra;Huayra Roadster;Zonda;Utopia
 Perodua|Myvi;Axia;Bezza;Aruz;Alza;Ativa;Viva;Kancil;Kelisa;Kenari;Kembara;Rusa;Nautica
 Peterbilt|579;567;389;389 Pride & Class;379;365;348;337
 Peugeot|108;208;2008;301;308;3008;408;508;5008;Partner;Rifter;Expert;Traveller;Boxer;Landtrek;RCZ;206;207;307;407;607;Pars
 Polestar|Polestar 2;Polestar 3;Polestar 4;Polestar 5;Polestar 1
-Porsche|911;911 Carrera;911 Carrera S;911 Carrera 4S;911 Carrera GTS;911 Targa 4;911 Targa 4 GTS;911 Turbo;911 Turbo S;911 Turbo S Cabriolet;911 GT3;911 GT3 RS;911 GT3 Touring;911 GT2 RS;911 Dakar;911 S/T;911 Sport Classic;718 Cayman;718 Cayman GTS;718 Cayman GT4;718 Cayman GT4 RS;718 Boxster;718 Boxster GTS;718 Boxster Spyder;718 Spyder RS;Panamera;Panamera 4;Panamera GTS;Panamera Turbo;Panamera Turbo S;Panamera Turbo S E-Hybrid;Panamera 4 E-Hybrid;Cayenne;Cayenne S;Cayenne GTS;Cayenne Turbo;Cayenne Turbo GT;Cayenne Turbo S E-Hybrid;Cayenne Coupe;Macan;Macan S;Macan GTS;Macan Turbo;Macan Electric;Macan 4 Electric;Taycan;Taycan 4S;Taycan Turbo;Taycan Turbo S;Taycan Turbo GT;Taycan Cross Turismo;Taycan Sport Turismo;918 Spyder;Carrera GT;Boxster;Cayman
+Porsche|911;911 Carrera;911 Carrera S;911 Carrera 4S;911 Carrera GTS;911 Targa 4;911 Targa 4 GTS;911 Turbo;911 Turbo S;911 Turbo S Cabriolet;911 GT3;911 GT3 RS;911 GT3 Touring;911 GT2 RS;911 Dakar;911 S/T;911 Sport Classic;718 Cayman;718 Cayman GTS;718 Cayman GT4;718 Cayman GT4 RS;718 Boxster;718 Boxster GTS;718 Boxster Spyder;718 Spyder RS;Panamera;Panamera 4;Panamera GTS;Panamera Turbo;Panamera Turbo S;Panamera Turbo S E-Hybrid;Panamera 4 E-Hybrid;Cayenne;Cayenne S;Cayenne GTS;Cayenne Turbo;Cayenne Turbo GT;Cayenne Turbo S E-Hybrid;Cayenne Coupe;Macan;Macan S;Macan GTS;Macan Turbo;Macan Electric;Macan 4 Electric;Taycan;Taycan 4S;Taycan Turbo;Taycan Turbo S;Taycan Turbo GT;Taycan Cross Turismo;Taycan Sport Turismo;918 Spyder;Carrera GT;Boxster;Cayman;Cayenne Electric;Cayenne Turbo Electric;Macan 4;Macan 4S;Macan Turbo Electric;911 Carrera T;911 Carrera 4 GTS;911 Turbo 50 Years
 Proton|Saga;Persona;Preve;Exora;X50;X70;X90;S70;Iriz;Inspira;Waja;Gen-2;Satria;Wira;Perdana;eMas 7;Suprima S
 Ram|1500;1500 TRX;1500 Rebel;2500;3500;ProMaster;Dakota;Rampage
 Renault|Duster;Koleos;Megane;Megane RS;Clio;Captur;Symbol;Logan;Sandero;Talisman;Fluence;Kadjar;Arkana;Austral;Kwid;Triber;Kiger;Master;Trafic;Kangoo;Alaskan;Twingo;Scenic;Espace;Safrane
+Rising Auto|Marvel R;R7;F7
 Rivian|R1T;R1S;R2
 Rolls-Royce|Phantom;Phantom Extended;Ghost;Ghost Black Badge;Ghost Extended;Wraith;Wraith Black Badge;Dawn;Cullinan;Cullinan Black Badge;Spectre;Silver Shadow;Silver Spur
 Saab|9-3;9-5;9-7X
 Scania|P-Series;R-Series;G-Series;S-Series;XT;L-Series
 Seat|Ibiza;Leon;Leon Cupra;Ateca;Arona;Tarraco;Toledo;Alhambra;Cupra Formentor;Cupra Born;Cupra Leon
+Seres|3;5;7;9
 Shacman|X3000;X5000;F3000;M3000;L3000;H3000
 Sinotruk|Howo;Howo A7;Howo T7H;Howo TX;Sitrak;Sitrak C7H;Sitrak T7H;Sitrak G7;Sitrak C9H
 Skoda|Octavia;Octavia RS;Superb;Fabia;Rapid;Scala;Kamiq;Karoq;Kodiaq;Kodiaq RS;Enyaq;Enyaq Coupe;Yeti;Kushaq;Slavia;Elroq;Citigo
 Smart|#1;#3;ForTwo;ForFour;Roadster
 Soueast|DX3;DX5;DX7;DX8;S06;S07;S09
 SsangYong|Rexton;Rexton Sports;Tivoli;Korando;Musso;Torres;Actyon;Kyron;Rodius;Chairman;Stavic
-Subaru|Impreza;WRX;WRX STI;BRZ;Legacy;Outback;Forester;XV;Crosstrek;Ascent;Solterra;Levorg;Tribeca
-Suzuki|Swift;Dzire;Ciaz;Baleno;Vitara;Grand Vitara;S-Cross;Jimny;Jimny 5-Door;Ertiga;XL7;Celerio;Alto;S-Presso;Fronx;Brezza;Ignis;Cultus;APV;Carry;Eeco;Invicto
+Subaru|Impreza;WRX;WRX STI;BRZ;Legacy;Outback;Forester;XV;Crosstrek;Ascent;Solterra;Levorg;Tribeca;Trailseeker;Uncharted
+Suzuki|Swift;Dzire;Ciaz;Baleno;Vitara;Grand Vitara;S-Cross;Jimny;Jimny 5-Door;Ertiga;XL7;Celerio;Alto;S-Presso;Fronx;Brezza;Ignis;Cultus;APV;Carry;Eeco;Invicto;e Vitara;Victoris
 SWM|G01;G01F;G05;X3;X7
-Tank|300;400;500;700
+Tank|300;400;500;700;Tank 700 Hi4-T
 Tata|Xenon;Safari;Harrier;Nexon;Punch;Tiago;Tigor;Altroz;Curvv;Sierra;Ace;Super Ace;Intra;Yodha;Prima;LPT;Signa;Ultra;Winger;Starbus;Magic;Indica;Indigo;Sumo;Aria;Hexa;Bolt;Zest;Nano;Manza;Vista
-Tesla|Model 3;Model 3 Performance;Model S;Model S Plaid;Model X;Model X Plaid;Model Y;Model Y Performance;Cybertruck;Roadster
-Toyota|Land Cruiser 300;Land Cruiser 200;Land Cruiser 70;Land Cruiser Prado;Land Cruiser GR Sport;Hilux;Fortuner;Camry;Corolla;Corolla Cross;Yaris;Yaris Cross;Avalon;Crown;Raize;Rush;Avanza;Innova;Veloz;Rav4;Highlander;Grand Highlander;4Runner;Sequoia;Tundra;Tacoma;Sienna;Previa;Hiace;Coaster;Granvia;FJ Cruiser;C-HR;Venza;Prius;Supra;86;GR86;GR Yaris;GR Corolla;Land Cruiser FJ;Urban Cruiser;Rumion;Alphard;Vellfire;Aygo X;Corolla Hatchback;Fortuner Legender
+Tesla|Model 3;Model 3 Performance;Model S;Model S Plaid;Model X;Model X Plaid;Model Y;Model Y Performance;Cybertruck;Roadster;Model Y L;Model Y Juniper;Model 3 Highland
+Toyota|Land Cruiser 300;Land Cruiser 200;Land Cruiser 70;Land Cruiser Prado;Land Cruiser GR Sport;Hilux;Fortuner;Camry;Corolla;Corolla Cross;Yaris;Yaris Cross;Avalon;Crown;Raize;Rush;Avanza;Innova;Veloz;Rav4;Highlander;Grand Highlander;4Runner;Sequoia;Tundra;Tacoma;Sienna;Previa;Hiace;Coaster;Granvia;FJ Cruiser;C-HR;Venza;Prius;Supra;86;GR86;GR Yaris;GR Corolla;Land Cruiser FJ;Urban Cruiser;Rumion;Alphard;Vellfire;Aygo X;Corolla Hatchback;Fortuner Legender;GR GT;bZ4X;bZ Woodland;C-HR+;RAV4 Hybrid;Camry Hybrid;Crown Signia
 UAZ|Patriot;Hunter;Pickup;Profi;Bukhanka;Cargo;469;3151
 Ural|4320;375;Next
 Volkswagen|Golf;Golf GTI;Golf R;Polo;Jetta;Passat;Arteon;Arteon R;Tiguan;Tiguan R-Line;Touareg;Touareg R;T-Roc;T-Cross;Taos;Atlas;Atlas Cross Sport;Teramont;Teramont X;ID.4;ID.6;ID.Buzz;Beetle;Scirocco;Caddy;Transporter;Caravelle;Multivan;Crafter;Amarok;Virtus;Taigo;Passat CC;Touran;Sharan;Phaeton;Eos;Up!;Bora;Lavida;Sagitar
-Volvo|XC90;XC60;XC40;EX30;EX40;EX90;C40;S90;S60;V90;V90 Cross Country;V60;V60 Cross Country;S40;V40;C30;C70;XC70;S80;V70;FH;FM;FMX;FL;FE
+Volvo|XC90;XC60;XC40;EX30;EX40;EX90;C40;S90;S60;V90;V90 Cross Country;V60;V60 Cross Country;S40;V40;C30;C70;XC70;S80;V70;FH;FM;FMX;FL;FE;EX60;ES90
 Volvo Trucks|FH;FM;FMX;FL;FE;VNL;VNR;VHD;FH16
-Voyah|Free;Dreamer;Passion;Courage;Zhuiguang;Taishan;Zhiyin
+Voyah|Free;Dreamer;Passion;Courage;Zhuiguang;Taishan;Zhiyin;Free 318
 Wuling|Hongguang Mini EV;Bingo;Almaz;Cortez;Confero;Air EV;Starlight;Xingchen;Victory;Asta;Zhengcheng
+Xiaomi|SU7;SU7 Ultra;YU7
 Xpeng|P7;P7+;G6;G9;G7;P5;Mona M03;X9;G3;G3i
 Yangwang|U8;U9
-Zeekr|001;001 FR;007;009;X;7X;Mix
+Zeekr|001;001 FR;007;009;X;7X;Mix;007 GT;8X;9X
 Zotye|T600;T300;T200;Z300;Z500;Z700;SR7;SR9;Z100;Z360;Z560;Domy X5;Coupa`;
 const VEHICLE_DB = (function(){
   const db = {};
