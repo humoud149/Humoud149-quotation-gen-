@@ -2477,6 +2477,19 @@ var qrcode = function() {
   .box.total label{ color: var(--gold-light); }
   .box.total .value{ color: #fff; font-size: 26px; }
 
+  .agreed-note{ border:1px solid var(--gold); background:var(--gold-soft, #f6efe3); border-radius:8px; padding:12px 16px; margin:12px 0 18px; font-size:15px; line-height:1.7; color:var(--navy); font-weight:500; }
+  .fleet-annex{ break-before: page; page-break-before: always; margin-top: 30px; }
+  table.fleet-sched{ width:100%; border-collapse:collapse; font-size:11.5px; }
+  table.fleet-sched th{ background:var(--navy); color:#fff; padding:6px 5px; font-weight:600; text-align:center; border:1px solid var(--navy); line-height:1.3; }
+  table.fleet-sched td{ padding:5px 5px; border:1px solid var(--line); text-align:center; word-break:break-word; }
+  table.fleet-sched td.num{ direction:ltr; text-align:right; font-variant-numeric: tabular-nums; }
+  table.fleet-sched tr.tot td{ font-weight:700; background:var(--cream); }
+  table.fleet-sched.dense{ font-size:10.5px; }
+  table.fleet-sched.dense th{ padding:5px 3px; }
+  table.fleet-sched td.c-idx, table.fleet-sched td.c-year, table.fleet-sched td.c-plate, table.fleet-sched td.c-qty, table.fleet-sched td.c-expiry, table.fleet-sched td.c-cls, table.fleet-sched td.num{ white-space:nowrap; word-break:normal; }
+  table.fleet-sched td.c-chassis{ font-size:9.5px; word-break:break-all; direction:ltr; }
+  .fleet-notes{ margin-top:10px; font-size:12.5px; line-height:1.7; }
+  .fleet-notes p{ margin:2px 0; }
   .addons{ border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-bottom: 20px; }
   .addons table{ width:100%; border-collapse: collapse; }
   .addons thead td{
@@ -2825,6 +2838,30 @@ async function loadQuotation(){
         <div class="terms-box">${esc(value || '—')}</div>`;
   }
 
+  const agreed = isCorp && !!d.agreedAmount;
+  const rNum = parseFloat(d.rate) || 0, mNum = parseFloat(d.minPremiumPerVehicle) || 0;
+  const agreedNoteHtml = lang === 'ar'
+    ? `المبلغ المؤمن عليه: <strong>حسب المبلغ المتفق عليه</strong>.<br>القسط: <strong>${esc(String(rNum))}%</strong> من المبلغ المؤمن عليه لكل مركبة${mNum ? '، بحد أدنى <strong>' + esc(String(mNum)) + ' د.ك</strong> لكل مركبة' : ''}، بالإضافة إلى رسوم الإصدار.`
+    : `Sum insured: <strong>as per agreed amount</strong>.<br>Premium: <strong>${esc(String(rNum))}%</strong> of the agreed sum insured per vehicle${mNum ? ', minimum <strong>KWD ' + esc(String(mNum)) + '</strong> per vehicle' : ''}, plus the issuance fee.`;
+
+  // Vehicle schedule (corporate): built from the structured data saved with the quotation.
+  let scheduleHtml = '';
+  const sch = d.fleetSchedule;
+  if (isCorp && sch && sch.rows && sch.rows.length){
+    const numK = ['si','base','gcc','waiver','repl','total'];
+    const cc = i => 'c-' + sch.cols[i].k + (numK.includes(sch.cols[i].k) ? ' num' : '');
+    const th = sch.cols.map(c => `<th>${esc(c.label)}</th>`).join('');
+    const body = sch.rows.map(r => '<tr>' + r.map((v, i) => `<td class="${cc(i)}">${esc(v)}</td>`).join('') + '</tr>').join('');
+    const foot = sch.totals ? '<tr class="tot">' + sch.totals.map((v, i) => `<td class="${cc(i)}">${esc(v)}</td>`).join('') + '</tr>' : '';
+    const notes = (sch.notes || []).map(n => '<p>\u2022 ' + esc(n) + '</p>').join('');
+    scheduleHtml = `
+        <div class="fleet-annex">
+          <div class="section-title">${esc(lang === 'ar' ? 'جدول المركبات' : 'Vehicle Schedule')}</div>
+          <table class="fleet-sched${sch.cols.length >= 9 ? ' dense' : ''}"><thead><tr>${th}</tr></thead><tbody>${body}${foot}</tbody></table>
+          <div class="fleet-notes">${notes}</div>
+        </div>`;
+  }
+
   content.innerHTML = `
     <div class="sheet" dir="${dir}">
       <div class="header">
@@ -2861,6 +2898,7 @@ async function loadQuotation(){
           ${field(t.lblFleetTypes, d.fleetVehicleTypes)}
           ${field(t.lblPolicyPeriod, d.policyPeriod)}
           ${field(t.lblMinPremiumPerVehicle, d.minPremiumPerVehicle, true)}
+          ${d.optionLabel ? field(lang === 'ar' ? 'الخيار' : 'Option', d.optionLabel) : ''}
           ` : `
           ${field(t.lblMake, d.vehicleMake)}
           ${field(t.lblModel, d.vehicleModel)}
@@ -2873,11 +2911,16 @@ async function loadQuotation(){
 
         <div class="cov-head">
           <div class="section-title">${esc(t.secCoverage)}</div>
+          ${agreed ? `
+          <div class="coverage-grid" style="grid-template-columns: 1fr;">
+            <div class="box"><label>${esc(t.lblRate)}</label><div class="value ltr-field">${esc(d.rate || '0.00')}%</div></div>
+          </div>
+          <div class="agreed-note">${agreedNoteHtml}</div>` : `
           <div class="coverage-grid">
             <div class="box"><label>${esc(t.lblSumInsured)}</label><div class="value ltr-field">KWD ${esc(d.sumInsured || '0.000')}</div></div>
             <div class="box"><label>${esc(t.lblRate)}</label><div class="value ltr-field">${esc(d.rate || '0.00')}%</div></div>
             <div class="box"><label>${esc(t.lblBasePremium)}</label><div class="value ltr-field">KWD ${esc(d.basePremium || '0.000')}</div></div>
-          </div>
+          </div>`}
         </div>
 
         <div class="coverage-grid" style="grid-template-columns: 1fr 1fr;">
@@ -2893,9 +2936,9 @@ async function loadQuotation(){
           <div class="addons-footer"><span>${esc(t.addonSubtotalLabel)}</span><span class="ltr-field">${addonSubtotal.toFixed(3)}</span></div>
         </div>
 
-        <div class="coverage-grid" style="grid-template-columns: 1fr; margin-bottom: 26px;">
+        ${agreed ? '' : `<div class="coverage-grid" style="grid-template-columns: 1fr; margin-bottom: 26px;">
           <div class="box total"><label>${esc(t.lblTotalPremium)}</label><div class="value ltr-field">KWD ${esc(d.totalPremium || '0.000')}</div></div>
-        </div>
+        </div>`}
 
         <div class="section-title">${esc(t.secAccidentTerms)}</div>
 
@@ -2966,6 +3009,8 @@ async function loadQuotation(){
           <span>${esc(t.footerCompany)}</span>
           <span class="note">${esc(t.footerNote)}</span>
         </div>
+
+        ${scheduleHtml}
 
         ${isCorp ? '' : `
         <div class="ref-page" dir="rtl">

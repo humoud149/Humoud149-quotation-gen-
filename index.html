@@ -3689,6 +3689,30 @@ var qrcode = function() {
   .terms label{ font-size: 13px; font-weight: 600; color: var(--navy); }
 
   .fleet-upload-box{ background: var(--gold-soft); border: 1px dashed var(--gold); border-radius: 10px; padding: 14px 16px; }
+  .fleet-upload-box .fu-warn{ font-size:12px; color:#8a5a00; margin-top:8px; line-height:1.6; }
+  .fleet-upload-box .fu-warn:empty{ display:none; }
+  .fleet-upload-box .fu-other{ margin-top:12px; padding-top:10px; border-top:1px dashed var(--line); display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .corp-addons{ border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:14px 0; background:#fff; }
+  .corp-addons .ca-title{ font-weight:600; color:var(--navy); margin-bottom:8px; }
+  .corp-addons .ca-row{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding:7px 0; border-top:1px solid var(--line); flex-wrap:wrap; }
+  .corp-addons .ca-row:first-of-type{ border-top:none; }
+  .corp-addons .ca-ctl{ display:inline-flex; align-items:center; gap:6px; color:var(--muted); font-size:13px; }
+  .corp-addons input[type="number"]{ width:76px; }
+  .corp-addons select{ min-width:170px; }
+  .ca-check{ display:inline-flex; align-items:center; gap:8px; cursor:pointer; }
+  .agreed-note{ border:1px solid var(--gold); background:var(--gold-soft); border-radius:8px; padding:12px 16px; margin:10px 0 16px; font-size:15px; line-height:1.7; color:var(--navy); font-weight:500; }
+  .corp-annex{ page-break-before: always; break-before: page; }
+  table.fleet-sched{ width:100%; border-collapse:collapse; font-size:11.5px; }
+  table.fleet-sched th{ background:var(--navy); color:#fff; padding:6px 5px; font-weight:600; text-align:center; border:1px solid var(--navy); line-height:1.3; }
+  table.fleet-sched td{ padding:5px 5px; border:1px solid var(--line); text-align:center; word-break:break-word; }
+  table.fleet-sched td.num{ direction:ltr; text-align:right; font-variant-numeric: tabular-nums; }
+  table.fleet-sched tr.tot td{ font-weight:700; background:var(--cream); }
+  table.fleet-sched.dense{ font-size:10.5px; }
+  table.fleet-sched.dense th{ padding:5px 3px; }
+  table.fleet-sched td.c-idx, table.fleet-sched td.c-year, table.fleet-sched td.c-plate, table.fleet-sched td.c-qty, table.fleet-sched td.c-expiry, table.fleet-sched td.c-cls, table.fleet-sched td.num{ white-space:nowrap; word-break:normal; }
+  table.fleet-sched td.c-chassis{ font-size:9.5px; word-break:break-all; direction:ltr; }
+  .fleet-notes{ margin-top:10px; font-size:12.5px; line-height:1.7; color:var(--ink,#222); }
+  .fleet-notes p{ margin:2px 0; }
 
   .signature-box{ border-radius: 8px; background: #fff; }
 
@@ -4084,6 +4108,8 @@ var qrcode = function() {
         <div class="field"><label data-i18n="lblMinPremiumPerVehicle">Minimum Premium per Vehicle</label>
           <div class="value-row"><span class="prefix">KWD</span><input type="number" id="minPremiumPerVehicle" class="ltr-field" step="0.001" oninput="calc()" /></div>
         </div>
+        <div class="field"><label data-i18n="lblOptionLabel">Option label (optional)</label><input type="text" id="optionLabel" data-i18n-ph="phOptionLabel" placeholder="e.g. Option A — Out of Agency" /></div>
+        <div class="field ca-agreed-field no-print"><label class="ca-check"><input type="checkbox" id="sumInsuredAgreed" onchange="calc()" /> <span data-i18n="lblSumAgreed">Sum insured to be agreed (show rate only)</span></label></div>
       </div>
 
       <div class="corp-only fleet-upload-box no-print" id="fleetUploadBox">
@@ -4095,6 +4121,11 @@ var qrcode = function() {
         <div class="fu-hint" data-i18n="fleetUploadHint">Upload an Excel/CSV with one row per vehicle and a Sum Insured column. We'll calculate each vehicle's premium against the minimum above and total it automatically.</div>
         <div class="fu-summary" id="fleetUploadSummary"></div>
         <div class="fu-error" id="fleetUploadError"></div>
+        <div class="fu-warn" id="fleetUploadWarn"></div>
+        <div class="fu-other">
+          <button type="button" class="mini-btn" onclick="makeOtherOption()" data-i18n="btnOtherOption">Create the other option (Agency / Out of Agency)</button>
+          <span class="fu-hint" data-i18n="otherOptionHint">Makes a second quotation for this client with the opposite repair type and its own rate.</span>
+        </div>
       </div>
 
       <div class="cov-head">
@@ -4126,10 +4157,12 @@ var qrcode = function() {
         </div>
       </div>
 
+      <div id="agreedNote" class="agreed-note" style="display:none"></div>
+
       <div class="coverage-grid">
         <div class="box">
           <label data-i18n="lblRepairLocation">Repair Location</label>
-          <select id="repairLocation" onchange="calc()">
+          <select id="repairLocation" onchange="calc(); applyCorpRepairWording()">
             <option value="" disabled selected data-i18n="phSelect">Select...</option>
             <option value="Inside Agency" data-i18n="optInsideAgency">Inside Agency</option>
             <option value="Outside Agency" data-i18n="optOutsideAgency">Outside Agency</option>
@@ -4142,6 +4175,27 @@ var qrcode = function() {
             <span class="prefix">KWD</span>
             <input type="number" id="supervisionFee" class="ltr-field locked-field" placeholder="0.000" step="0.001" readonly />
           </div>
+        </div>
+      </div>
+
+      <div class="corp-only corp-addons no-print" id="corpAddons">
+        <div class="ca-title" data-i18n="corpAddonsTitle">Optional add-ons (per vehicle)</div>
+        <div class="ca-row">
+          <label class="ca-check"><input type="checkbox" id="caGcc" onchange="calc()" /> <span data-i18n="caGcc">GCC geographical extension (excl. Iraq)</span></label>
+          <span class="ca-ctl"><input type="number" id="caGccRate" class="ltr-field" value="1" step="0.1" min="0" oninput="calc()" /> <span data-i18n="caGccUnit">% of each vehicle's value</span></span>
+        </div>
+        <div class="ca-row">
+          <span class="ca-lbl" data-i18n="caWaiver">Waiver of recourse</span>
+          <span class="ca-ctl"><select id="caWaiver" onchange="calc()">
+            <option value="" data-i18n="caWaiverOff">Not included</option>
+            <option value="16" data-i18n="caWaiver16">KWD 16 per vehicle</option>
+            <option value="30" data-i18n="caWaiver30">KWD 30 per vehicle</option>
+          </select></span>
+        </div>
+        <div class="ca-row">
+          <label class="ca-check"><input type="checkbox" id="caRepl" onchange="calc()" /> <span data-i18n="caRepl">Replacement car</span></label>
+          <span class="ca-ctl"><input type="number" id="caReplAmt" class="ltr-field" value="35" step="1" min="0" oninput="calc()" /> <span data-i18n="caReplUnit">KWD per vehicle</span>
+          &nbsp;&middot;&nbsp; <span data-i18n="caReplFrom">only models from year</span> <input type="number" id="caReplFrom" class="ltr-field" step="1" min="1980" max="2100" data-i18n-ph="caReplFromPh" placeholder="all" oninput="calc()" /></span>
         </div>
       </div>
 
@@ -4281,6 +4335,12 @@ var qrcode = function() {
         <span data-i18n="footerNote">This is a quotation, not a policy document.</span>
       </div>
 
+      <div class="corp-only corp-section corp-annex" id="fleetScheduleSection" style="display:none">
+        <div class="section-title" data-i18n="secFleetSchedule">Vehicle Schedule</div>
+        <div id="fleetScheduleWrap"></div>
+        <div id="fleetScheduleNotes" class="fleet-notes"></div>
+      </div>
+
       <div class="ref-page indiv-only" dir="rtl">
         <div class="section-title" style="margin-top:0;">استثناءات من التغطية</div>
         <p class="ref-subnote">للحادث المعلوم وحادث الطرف الواحد</p>
@@ -4407,8 +4467,25 @@ const TRANSLATIONS = {
     lblMinPremiumPerVehicle: 'Minimum Premium per Vehicle',
     btnFleetTemplate: '↓ Download Template',
     btnFleetClear: 'Clear Upload',
-    fleetUploadHint: 'Upload an Excel/CSV with one row per vehicle and a Sum Insured column. We’ll calculate each vehicle’s premium against the minimum above and total it automatically.',
-    fleetUploadErrNoColumn: 'Couldn’t find a Sum Insured column. Please use the template.',
+    otherOptionHint: "Makes a second quotation for this client with the opposite repair type and its own rate.",
+    btnOtherOption: "Create the other option (Agency / Out of Agency)",
+    secFleetSchedule: "Vehicle Schedule",
+    lblSumAgreed: "Sum insured to be agreed (show rate only)",
+    phOptionLabel: "e.g. Option A — Out of Agency",
+    lblOptionLabel: "Option label (optional)",
+    caReplFromPh: "all",
+    caReplFrom: "only models from year",
+    caReplUnit: "KWD per vehicle",
+    caRepl: "Replacement car",
+    caWaiver30: "KWD 30 per vehicle",
+    caWaiver16: "KWD 16 per vehicle",
+    caWaiverOff: "Not included",
+    caWaiver: "Waiver of recourse",
+    caGccUnit: "% of each vehicle's value",
+    caGcc: "GCC geographical extension (excl. Iraq)",
+    corpAddonsTitle: "Optional add-ons (per vehicle)",
+    fleetUploadHint: "Upload the client's Excel/CSV (any column order, English or Arabic headers). We read plate, chassis, make, model, year, class and sum insured, build the vehicle schedule, and price each vehicle. No sum insured in the file? The quotation shows the rate only, “as per agreed amount”.",
+    fleetUploadErrNoColumn: "We couldn’t recognise any vehicle columns in that file. Please download the template and use its headings.",
     fleetUploadErrEmpty: 'No vehicle rows found in that file.',
     fleetUploadErrParse: 'Couldn’t read that file. Please upload a valid Excel or CSV file.',
     fleetSummaryVehicles: 'Vehicles uploaded',
@@ -4475,34 +4552,40 @@ const TRANSLATIONS = {
 
     // ---- Corporate / Fleet specific defaults (used instead of the
     // Individual defaults above when the quotation type is Corporate) ----
-    atKnownDeductibleDefaultCorp: '25 KWD open file for any vehicle (sedans & light commercial). Half lorries/trucks: 50 KWD. Heavy duty vehicles: 75 KWD.',
-    atKnownDepreciationDefaultCorp: '5–7 model years: 15%\n8–10 model years: 25%\nOver 10 model years: 35%',
-    atKnownWindshieldDefaultCorp: 'Commercial windshields only.',
-    atKnownRimsGlassDefaultCorp: 'Side/rear window glass: covered, out-of-agency replacement, once, subject to 25% deductible.',
+    atKnownDeductibleDefaultCorp: "Light vehicles: KWD 25 (open file). Medium: KWD 50. Heavy: KWD 100.",
+    atKnownDepreciationDefaultCorp: "Nil",
+    atKnownWindshieldDefaultCorp: "Covered (Out of Agency replace).",
+    atKnownRimsGlassDefaultCorp: "Side & rear glass: covered (Out of Agency replace).",
     atKnownTotalLossDefaultCorp: '0–3 months: 5%\n4–6 months: 10%\n7–9 months: 15%\n10–12 months: 20%',
-    atUnknownDefinitionDefaultCorp: 'Unknown accident condition refers to any damage to the vehicle whilst being parked or static without any driver and/or passenger. The cause of accident is unidentifiable as per Police Report.',
-    atUnknownCoverageDefaultCorp: 'Reimbursed subject to a deductible of 20% on the cost of repair, with a maximum of KWD 500 per claim and a limit of two claims per vehicle during the policy period.',
-    atUnknownDeductibleDefaultCorp: '25 KWD for sedans & light commercial vehicles. 50 KWD for half lorries/trucks. 75 KWD for heavy duty vehicles.',
-    atUnknownWindshieldDefaultCorp: 'Out-of-agency replacement, commercial windshields only.',
-    atUnknownRimsGlassDefaultCorp: 'Side/rear window glass: covered, out-of-agency replacement, once, subject to 25% deductible.',
+    atUnknownRimsGlassDefaultCorpIn: "Side & rear glass, sunroof glass: covered Agency replace with a 50% deductible, one time only; otherwise outside the dealership without any deductible.\nRings, rims and tires: covered with a 50% deductible, one time only; otherwise outside the dealership without any deductible.",
+    atUnknownWindshieldDefaultCorpIn: "Covered (Agency replace), or outside the dealership without any deductible (multiple).",
+    atUnknownDepreciationDefaultCorp: "Nil",
+    atKnownRimsGlassDefaultCorpIn: "Side & rear glass: covered (Agency replace).",
+    atKnownWindshieldDefaultCorpIn: "Covered (Agency replace).",
+    atKnownDefinitionDefaultCorp: "A Multi-Party Accident means a road traffic accident involving the Insured Vehicle and one or more vehicles or another party, where the identity and particulars of all parties are known and recorded, and the circumstances, parties and liabilities are determined by the competent authority in an official report.\nCover: full cover in case of a traffic accident, provided it does not violate the terms and conditions of the policy.",
+    atUnknownDefinitionDefaultCorp: "A Single-Party Accident means an accident whose direct effect is confined to the Insured Vehicle without the involvement of another known vehicle or party. It includes collision with a fixed object, overturning, deviation, falling, fire, theft or a similar event. It also includes an accident involving another vehicle or party connected with the accident where its identity, particulars or whereabouts cannot be determined. The occurrence and circumstances must be evidenced by an official report issued by the competent authority.",
+    atUnknownCoverageDefaultCorp: "Limit of liability: 10% of the Sum Insured, up to a maximum of KWD 1,000. Above that limit, the insured is reimbursed subject to a deductible of 25% of the total claim cost.",
+    atUnknownDeductibleDefaultCorp: "Light vehicles: KWD 25. Medium: KWD 50. Heavy: KWD 100. Applies to each and every loss, including windshield replacement.",
+    atUnknownWindshieldDefaultCorp: "Out of Agency replace without any deductible (multiple).",
+    atUnknownRimsGlassDefaultCorp: "Side & rear glass, sunroof glass: Out of Agency replace, nil deductible.\nRings, rims and tires: Out of Agency replace, nil deductible.",
     atUnknownFireTheftDefaultCorp: '30% deductible of the sum insured amount.',
-    atUnknownTotalLossDefaultCorp: 'Reimbursed as per Single-Party Accident (Unknown) limits.',
+    atUnknownTotalLossDefaultCorp: "Subject to a 25% deductible.",
     atUnknownOffRoadDefaultCorp: 'Coverage is limited to 50% of the repair cost during the policy period.',
 
     secExclusions: 'Exclusions',
-    exclusionsDefault: '1. Tires and rims\n2. Camera\n3. Radar',
+    exclusionsDefault: "1) Camera\n2) Radar\n3) Fire or rollover due to speed.",
     secGeneralExclusions: 'General Exclusions (Known Accident & Single-Party Accident)',
     generalExclusionsDefault:
 `1. Any damage as a result of armed robbery and theft.
-2. Mechanical and electrical components, hydraulic systems, lifts, or any other equipment mounted on the vehicle and operating on external or internal power.
-3. Overturning or any damage resulting from the use of hydraulic or electric cranes.
-4. Self-ignition and partial theft.
-5. Damage resulting from loading and unloading.
-6. Total theft due to negligence and leaving the vehicle unattended with keys left inside.
-7. Damage to the vehicle caused by the explosion of the tires.
-8. Floods and all natural disasters.
-9. In case of wars or riots.
-10. Any modification or additions to the vehicle without notice to the insurance company.
+2. Self-ignition and partial theft.
+3. Damage resulting from loading and unloading.
+4. Total theft due to negligence, with the vehicle left unattended and the key inside.
+5. Damage to the vehicle caused by the explosion of the tires.
+6. Floods and all natural disasters.
+7. In case of wars or riots.
+8. Any modification or additions to the vehicle without notice to the insurance company.
+9. Consequential loss and mechanical / electrical breakdown.
+10. Hazardous and flammable goods.
 Or as per the policy's general terms and exclusions.`,
     secSpecialConditions: 'Special Conditions',
     specialConditionsDefault: '',
@@ -4574,8 +4657,25 @@ In the event of loss or damage to the interest to be insured hereunder, GIG Kuwa
     lblMinPremiumPerVehicle: 'الحد الأدنى للقسط لكل مركبة',
     btnFleetTemplate: '↓ تحميل النموذج',
     btnFleetClear: 'إلغاء الملف المرفوع',
-    fleetUploadHint: 'قم بتحميل ملف إكسل أو CSV يحتوي على صف لكل مركبة وعمود لقيمة التأمين. سنقوم بحساب قسط كل مركبة بناءً على الحد الأدنى أعلاه وجمع الإجمالي تلقائياً.',
-    fleetUploadErrNoColumn: 'لم يتم العثور على عمود لقيمة التأمين. يرجى استخدام النموذج المرفق.',
+    otherOptionHint: "يُنشئ عرضاً ثانياً لنفس العميل بنوع التصليح المقابل ومعدله الخاص.",
+    btnOtherOption: "إنشاء الخيار الآخر (داخل / خارج الوكالة)",
+    secFleetSchedule: "جدول المركبات",
+    lblSumAgreed: "المبلغ المؤمن عليه يُتفق عليه لاحقاً (إظهار المعدل فقط)",
+    phOptionLabel: "مثال: الخيار أ — خارج الوكالة",
+    lblOptionLabel: "اسم الخيار (اختياري)",
+    caReplFromPh: "الكل",
+    caReplFrom: "للموديلات من سنة",
+    caReplUnit: "د.ك لكل مركبة",
+    caRepl: "سيارة بديلة",
+    caWaiver30: "30 د.ك لكل مركبة",
+    caWaiver16: "16 د.ك لكل مركبة",
+    caWaiverOff: "غير مشمول",
+    caWaiver: "عدم حق الرجوع",
+    caGccUnit: "% من قيمة كل مركبة",
+    caGcc: "التمديد الجغرافي لدول مجلس التعاون (عدا العراق)",
+    corpAddonsTitle: "إضافات اختيارية (لكل مركبة)",
+    fleetUploadHint: "قم بتحميل ملف إكسل أو CSV الخاص بالعميل (بأي ترتيب للأعمدة وبعناوين عربية أو إنجليزية). نقرأ رقم اللوحة والشاصي والصنع والموديل وسنة الصنع والفئة والمبلغ المؤمن عليه، ونُنشئ جدول المركبات ونحتسب قسط كل مركبة. إذا لم يحتوِ الملف على المبلغ المؤمن عليه يظهر في العرض المعدل فقط «حسب المبلغ المتفق عليه».",
+    fleetUploadErrNoColumn: "تعذر التعرف على أعمدة المركبات في هذا الملف. يرجى تحميل النموذج واستخدام عناوينه.",
     fleetUploadErrEmpty: 'لا توجد صفوف مركبات في هذا الملف.',
     fleetUploadErrParse: 'تعذر قراءة هذا الملف. يرجى تحميل ملف إكسل أو CSV صالح.',
     fleetSummaryVehicles: 'عدد المركبات المرفوعة',
@@ -4642,34 +4742,40 @@ In the event of loss or damage to the interest to be insured hereunder, GIG Kuwa
 
     // ---- شروط خاصة بالعروض التجارية / الأسطول (تُستخدم بدلاً من
     // قيم الأفراد أعلاه عندما يكون نوع العرض شركات) ----
-    atKnownDeductibleDefaultCorp: '25 د.ك فتح ملف لأي مركبة (سيارات صالون وتجاري خفيف). نصف نقل/شاحنات: 50 د.ك. مركبات ثقيلة: 75 د.ك.',
-    atKnownDepreciationDefaultCorp: '5-7 سنوات موديل: 15%\n8-10 سنوات موديل: 25%\nأكثر من 10 سنوات موديل: 35%',
-    atKnownWindshieldDefaultCorp: 'زجاج أمامي تجاري فقط.',
-    atKnownRimsGlassDefaultCorp: 'زجاج النوافذ الجانبية والخلفية: مغطى، تبديل خارج الوكالة، مرة واحدة، بتحمل 25%.',
+    atKnownDeductibleDefaultCorp: "المركبات الخفيفة: 25 د.ك (فتح ملف). المتوسطة: 50 د.ك. الثقيلة: 100 د.ك.",
+    atKnownDepreciationDefaultCorp: "بدون استهلاك",
+    atKnownWindshieldDefaultCorp: "مغطى (تبديل خارج الوكالة).",
+    atKnownRimsGlassDefaultCorp: "الزجاج الجانبي والخلفي: مغطى (تبديل خارج الوكالة).",
     atKnownTotalLossDefaultCorp: '0-3 أشهر: 5%\n4-6 أشهر: 10%\n7-9 أشهر: 15%\n10-12 شهر: 20%',
-    atUnknownDefinitionDefaultCorp: 'الحادث المجهول هو أي ضرر يصيب المركبة أثناء توقفها أو ثبوتها دون وجود سائق و/أو راكب. سبب الحادث غير معلوم كما هو بتقرير المخفر.',
-    atUnknownCoverageDefaultCorp: 'يتم التعويض بتحمل 20% من تكلفة التصليح، بحد أقصى 500 د.ك لكل مطالبة وبحد أقصى مطالبتين لكل مركبة خلال مدة الوثيقة.',
-    atUnknownDeductibleDefaultCorp: '25 د.ك لسيارات الصالون والتجاري الخفيف. 50 د.ك لنصف النقل/الشاحنات. 75 د.ك للمركبات الثقيلة.',
-    atUnknownWindshieldDefaultCorp: 'تبديل خارج الوكالة، زجاج أمامي تجاري فقط.',
-    atUnknownRimsGlassDefaultCorp: 'زجاج النوافذ الجانبية والخلفية: مغطى، تبديل خارج الوكالة، مرة واحدة، بتحمل 25%.',
+    atUnknownRimsGlassDefaultCorpIn: "الزجاج الجانبي والخلفي وزجاج فتحة السقف: مغطى داخل الوكالة بتحمل 50% لمرة واحدة فقط، وما زاد عن ذلك خارج الوكالة بدون تحمل.\nالرنجات والإطارات: مغطاة بتحمل 50% لمرة واحدة فقط، وما زاد عن ذلك خارج الوكالة بدون تحمل.",
+    atUnknownWindshieldDefaultCorpIn: "مغطى (تبديل داخل الوكالة)، أو خارج الوكالة بدون تحمل (عدد غير محدود).",
+    atUnknownDepreciationDefaultCorp: "بدون استهلاك",
+    atKnownRimsGlassDefaultCorpIn: "الزجاج الجانبي والخلفي: مغطى (تبديل داخل الوكالة).",
+    atKnownWindshieldDefaultCorpIn: "مغطى (تبديل داخل الوكالة).",
+    atKnownDefinitionDefaultCorp: "الحادث المعلوم (متعدد الأطراف) هو حادث مروري تكون فيه المركبة المؤمن عليها طرفاً مع مركبة أو أكثر أو أي طرف آخر، وتكون فيه هوية وبيانات جميع الأطراف معلومة ومسجلة، وتحدد الجهة المختصة ظروف الحادث وأطرافه والمسؤوليات في تقرير رسمي.\nالتغطية: تغطية كاملة في حال وقوع حادث مروري، بشرط ألا يخالف ذلك شروط وأحكام الوثيقة.",
+    atUnknownDefinitionDefaultCorp: "حادث الطرف الواحد هو حادث يقتصر أثره المباشر على المركبة المؤمن عليها دون تدخل مركبة أو طرف آخر معلوم. ويشمل الاصطدام بجسم ثابت، والانقلاب، والانحراف، والسقوط، والحريق، والسرقة أو أي حادث مماثل. كما يشمل الحادث الذي يتدخل فيه مركبة أو طرف آخر مرتبط بالحادث تتعذر معرفة هويته أو بياناته أو مكان وجوده. ويجب إثبات وقوع الحادث وظروفه بتقرير رسمي صادر عن الجهة المختصة.",
+    atUnknownCoverageDefaultCorp: "حد المسؤولية: 10% من مبلغ التأمين بحد أقصى 1,000 د.ك، وما زاد عن ذلك يتم التعويض عنه بتحمل المؤمن له 25% من إجمالي تكلفة المطالبة.",
+    atUnknownDeductibleDefaultCorp: "المركبات الخفيفة: 25 د.ك. المتوسطة: 50 د.ك. الثقيلة: 100 د.ك. عن كل حادث بما في ذلك تبديل الزجاج الأمامي.",
+    atUnknownWindshieldDefaultCorp: "تبديل خارج الوكالة بدون تحمل (عدد غير محدود).",
+    atUnknownRimsGlassDefaultCorp: "الزجاج الجانبي والخلفي وزجاج فتحة السقف: تبديل خارج الوكالة بدون تحمل.\nالرنجات والإطارات: تبديل خارج الوكالة بدون تحمل.",
     atUnknownFireTheftDefaultCorp: '30% تحمل من مبلغ التأمين.',
-    atUnknownTotalLossDefaultCorp: 'يتم التعويض حسب حدود حادث الطرف الواحد.',
+    atUnknownTotalLossDefaultCorp: "يطبق تحمل 25%.",
     atUnknownOffRoadDefaultCorp: 'التغطية محدودة بـ 50% من تكلفة التصليح خلال مدة الوثيقة.',
 
     secExclusions: 'الاستثناءات',
-    exclusionsDefault: '1. الرنجات والإطارات\n2. الكاميرات\n3. الرادارات',
+    exclusionsDefault: "1) الكاميرات\n2) الرادارات\n3) الحريق أو الانقلاب بسبب السرعة.",
     secGeneralExclusions: 'الاستثناءات العامة (الحادث المعلوم وحادث الطرف الواحد)',
     generalExclusionsDefault:
 `1. أي ضرر ناتج عن السرقة بالسطو المسلح.
-2. الأجزاء الميكانيكية والكهربائية، الأنظمة الهيدروليكية، الروافع، أو أي معدات أخرى مثبتة على المركبة وتعمل بطاقة خارجية أو داخلية.
-3. الانقلاب أو أي ضرر ناتج عن استخدام الرافعات الهيدروليكية أو الكهربائية.
-4. الاشتعال الذاتي والسرقة الجزئية.
-5. الأضرار الناتجة عن التحميل والتفريغ.
-6. السرقة الكلية نتيجة الإهمال وترك المركبة دون رقابة والمفتاح بداخلها.
-7. الضرر الذي يصيب المركبة نتيجة انفجار الإطارات.
-8. الفيضانات وجميع الكوارث الطبيعية.
-9. في حال الحروب أو الشغب.
-10. أي تعديل أو إضافات على المركبة دون إشعار شركة التأمين.
+2. الاشتعال الذاتي والسرقة الجزئية.
+3. الأضرار الناتجة عن التحميل والتفريغ.
+4. السرقة الكلية نتيجة الإهمال وترك المركبة دون رقابة والمفتاح بداخلها.
+5. الضرر الذي يصيب المركبة نتيجة انفجار الإطارات.
+6. الفيضانات وجميع الكوارث الطبيعية.
+7. في حال الحروب أو الشغب.
+8. أي تعديل أو إضافات على المركبة دون إشعار شركة التأمين.
+9. الخسائر التبعية والأعطال الميكانيكية / الكهربائية.
+10. البضائع الخطرة وسريعة الاشتعال.
 أو كما هو مذكور في الشروط والاستثناءات العامة للوثيقة.`,
     secSpecialConditions: 'شروط خاصة',
     specialConditionsDefault: '',
@@ -4750,6 +4856,7 @@ function getAddonTermLines(){
   const lines = [];
   document.querySelectorAll('#addonRows tr').forEach(tr => {
     let name = '';
+    if (tr.dataset.termText){ lines.push(tr.dataset.termText); return; }
     const entry = tr.dataset.addonKey ? ADDON_CATALOG.find(a => a.key === tr.dataset.addonKey) : null;
     if (entry){
       name = (lang === 'ar' ? entry.termsAr : entry.termsEn) || addonLabel(entry, lang);
@@ -5239,7 +5346,7 @@ function collectFormData(){
     const nameEl = tr.querySelector('td:first-child input');
     const amtEl = tr.querySelector('.amt');
     if (nameEl && (nameEl.value || (amtEl && amtEl.value))){
-      addons.push({ name: nameEl.value, amount: amtEl ? amtEl.value : '', key: tr.dataset.addonKey || null });
+      addons.push({ name: nameEl.value, amount: amtEl ? amtEl.value : '', key: tr.dataset.addonKey || null, corp: tr.dataset.corpAddon || null });
     }
   });
 
@@ -5278,7 +5385,12 @@ function collectFormData(){
     fleetVehicleTypes: val('fleetVehicleTypes'),
     policyPeriod: val('policyPeriod'),
     minPremiumPerVehicle: val('minPremiumPerVehicle'),
-    fleetVehicles: fleetVehicles,
+    fleetRows: fleetRows,
+    optionLabel: val('optionLabel'),
+    sumInsuredAgreed: !!(document.getElementById('sumInsuredAgreed') && document.getElementById('sumInsuredAgreed').checked),
+    agreedAmount: isAgreedMode(),
+    corpAddons: corpAddonState(),
+    fleetSchedule: buildFleetSchedule(),
     sumInsured: val('sumInsured'),
     rate: val('rate'),
     basePremium: val('basePremium'),
@@ -5328,8 +5440,16 @@ function populateFormData(d){
   setVal('policyPeriod', d.policyPeriod);
   setVal('minPremiumPerVehicle', d.minPremiumPerVehicle);
   setVal('rate', d.rate);
-  if (d.fleetVehicles && d.fleetVehicles.length){
-    applyFleetVehicles(d.fleetVehicles.map(Number));
+  setVal('optionLabel', d.optionLabel);
+  const agreedCb = document.getElementById('sumInsuredAgreed');
+  if (agreedCb) agreedCb.checked = !!d.sumInsuredAgreed;
+  setCorpAddonState(d.corpAddons);
+  if (d.fleetRows && d.fleetRows.length){
+    applyFleetRows(d.fleetRows, []);
+  } else if (d.fleetVehicles && d.fleetVehicles.length){
+    // quotations saved before the vehicle schedule existed: keep their numbers
+    applyFleetRows(d.fleetVehicles.map(Number).filter(n => n > 0).map(n => ({ si: n })), []);
+    fleetRows = fleetRows.slice();
   } else {
     setVal('sumInsured', d.sumInsured);
   }
@@ -5352,6 +5472,7 @@ function populateFormData(d){
   tbody.innerHTML = '';
   const addons = (d.addons && d.addons.length) ? d.addons : [];
   addons.forEach(a => {
+    if (a.corp) return;   // per-vehicle add-ons are rebuilt from the add-on panel
     const tr = document.createElement('tr');
     if (a.key) tr.dataset.addonKey = a.key;
     const readonlyAttr = a.key ? 'readonly' : '';
@@ -5486,7 +5607,11 @@ function resetForm(){
    'sumInsured','rate','repairLocation','supervisionFee','preparedBy','contactNumber'].forEach(id => setVal(id, ''));
   setVal('policyPeriod', '12 months');
   clearSignatureBox();
-  fleetVehicles = [];
+  fleetRows = [];
+  setVal('optionLabel', '');
+  { const cb = document.getElementById('sumInsuredAgreed'); if (cb) cb.checked = false; }
+  setCorpAddonState({});
+  { const fw = document.getElementById('fleetUploadWarn'); if (fw) fw.innerHTML = ''; }
   showFleetUploadError('');
   const fleetSummaryEl = document.getElementById('fleetUploadSummary');
   if (fleetSummaryEl) fleetSummaryEl.innerHTML = '';
@@ -5554,6 +5679,7 @@ function getMissingRequiredFields(){
     { id: 'sumInsured', label: dict.lblSumInsured }
   ];
   const missing = [];
+  if (isCorp && isAgreedMode()){ const i = checks.findIndex(c => c.id === 'sumInsured'); if (i >= 0) checks.splice(i, 1); }
   checks.forEach(c => {
     const el = document.getElementById(c.id);
     const rawVal = val(c.id).trim();
@@ -5696,7 +5822,7 @@ function individualMinPremium(){
 // case Corporate falls back to the flat Sum Insured x Rate calculation.
 // This drives the premium math only; it is never printed as an itemized
 // table on the quotation itself.
-let fleetVehicles = [];
+let fleetRows = [];
 
 function calc(){
   const isCorp = selectedQuoteType === 'corporate';
@@ -5704,23 +5830,29 @@ function calc(){
   let sumInsured = parseFloat(document.getElementById('sumInsured').value) || 0;
   let basePremium;
 
-  if (isCorp && fleetVehicles.length){
+  const agreed = isAgreedMode();
+  if (isCorp && fleetRows.some(r => r.si > 0)){
     // Fleet upload drives the numbers: each vehicle is priced at
-    // max(sumInsured x rate/100, minimum premium per vehicle), then
-    // totaled. Sum Insured is re-derived as the sum of the uploaded
-    // per-vehicle values so the rest of the form (and the printed
-    // quotation) stays in sync with what was uploaded.
+    // max(sumInsured x rate/100, minimum premium per vehicle), then totaled.
+    // Vehicles without a sum insured are priced at the minimum premium.
     const minPerVehicle = parseFloat(document.getElementById('minPremiumPerVehicle').value) || 0;
     let totalSI = 0, totalPremium = 0;
-    fleetVehicles.forEach(si => {
-      totalSI += si;
-      totalPremium += Math.max(si * (rate/100), minPerVehicle);
+    fleetRows.forEach(r => {
+      totalSI += (r.si || 0) * fleetQty(r);
+      totalPremium += fleetRowBase(r, rate, minPerVehicle) * fleetQty(r);
     });
     sumInsured = totalSI;
     basePremium = totalPremium;
     const siField = document.getElementById('sumInsured');
     siField.value = sumInsured.toFixed(3);
+    siField.readOnly = true;
     renderFleetUploadSummary(rate, minPerVehicle);
+  } else if (isCorp && agreed){
+    // "As per agreed amount": no sum insured, so no premium figure — only the rate shows.
+    sumInsured = 0;
+    basePremium = 0;
+    const summaryEl = document.getElementById('fleetUploadSummary');
+    if (summaryEl) summaryEl.innerHTML = fleetRows.length ? ('<strong>' + fleetCount() + '</strong> ' + fleetDict().fleetSummaryVehicles) : '';
   } else {
     basePremium = sumInsured * (rate/100);
     // Minimum premium rule (Individual only): the premium is never below the
@@ -5742,6 +5874,8 @@ function calc(){
     // Individual: Supervision Fee is fixed at KWD 3 and cannot be changed.
     document.getElementById('supervisionFee').value = '3.000';
   }
+
+  syncCorpAddons();
 
   // Percentage-based catalog add-ons (War, Geographical Extension) stay in
   // sync with Sum Insured automatically. Fixed-price and custom add-ons are
@@ -5770,6 +5904,8 @@ function calc(){
     document.getElementById('totalPremium').value = total.toFixed(3);
   }
   updateAddonTerms();
+  renderFleetSchedule();
+  updateAgreedNote();
   updateDock();
 }
 
@@ -6293,79 +6429,187 @@ function showFleetUploadError(msg){
   if (el) el.innerText = msg || '';
 }
 
-function findSumInsuredColumn(headerRow){
-  // Accepts a variety of header spellings: "Sum Insured", "SI",
-  // "Sum Insured (KWD)", "sum_insured", etc. Matches case-insensitively
-  // against a normalized (letters/digits only) version of each header.
-  const normalize = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  for (let i = 0; i < headerRow.length; i++){
-    const norm = normalize(headerRow[i]);
-    if (!norm) continue;
-    if (norm.includes('suminsured') || norm === 'si' || norm.includes('insuredvalue') || norm.includes('vehiclevalue')) {
-      return i;
-    }
+// ================= Corporate fleet: upload, vehicle schedule, per-vehicle add-ons =================
+// fleetRows holds one object per uploaded vehicle. Only the columns present in the
+// client's file are filled in (dept, plate, chassis, make, vehicle, model, year, cls,
+// repair, expiry, si). Everything here is driven by what the file actually contains.
+const FLEET_SYN = {
+  chassis: ['chassis','chasis','vin','هيكل','شاسي','شاسيه'],
+  plate:   ['plate','لوحة','اللوحة'],
+  si:      ['suminsured','sumassured','insuredvalue','vehiclevalue','marketvalue','المبلغالمؤمن','مبلغالتأمين','مبلغالتامين','قيمةالمركبة','القيمةالسوقية','قيمةالتأمين','قيمةالتامين'],
+  year:    ['yearofmanufacture','manufactureyear','manufacturingyear','modelyear','mfgyear','سنةالصنع','سنةالموديل'],
+  expiry:  ['expiry','expiration','انتهاء'],
+  cls:     ['class','category','فئة','الفئة'],
+  repair:  ['repair','التصليح','تصليح'],
+  make:    ['make','brand','manufacturer','الماركة','الصنع','الشركةالمصنعة'],
+  vehicle: ['vehicletype','vehicledescription','نوعالمركبة','المركبة'],
+  qty:     ['quantity','qty','count','العدد','عدد'],
+  model:   [],
+  dept:    ['department','dept','company','section','القسم','الشركة','الادارة','الإدارة'],
+  yearPlain: []
+};
+const FLEET_ORDER = ['chassis','plate','si','year','expiry','cls','repair','qty','make','vehicle','model','dept','yearPlain'];
+const FLEET_SKIP = ['', 'no', 'vehicleno', 'sn', 'serial', 'serialno', 'sno', 's', 'م', 'ت', 'رقم', 'مسلسل'];
+
+function fleetDigits(v){
+  return String(v == null ? '' : v).replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+                                    .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0));
+}
+function fleetNorm(s){ return fleetDigits(s).toLowerCase().replace(/[^a-z0-9؀-ۿ]/g, ''); }
+function fleetStr(v){
+  if (v == null) return '';
+  if (v instanceof Date && !isNaN(v)){
+    const p = n => String(n).padStart(2, '0');
+    return p(v.getUTCDate()) + '/' + p(v.getUTCMonth() + 1) + '/' + v.getUTCFullYear();
   }
-  return -1;
+  return fleetDigits(v).trim();
+}
+function fleetNum(v){
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  const t = fleetDigits(v).replace(/,/g, '').replace(/[^0-9.\-]/g, '');
+  if (!t) return null;
+  const n = parseFloat(t);
+  return isFinite(n) ? n : null;
+}
+function fleetYear(v){
+  const m = fleetDigits(v).match(/(?:19|20)\d{2}/);
+  return m ? parseInt(m[0], 10) : null;
+}
+function fleetHeaderMatch(key, norm){
+  if (key === 'vehicle') return norm === 'vehicle' || FLEET_SYN.vehicle.some(x => norm.includes(x));
+  if (key === 'si') return norm === 'si' || norm === 'value' || FLEET_SYN.si.some(x => norm.includes(x));
+  if (key === 'yearPlain') return norm === 'year' || norm === 'سنة';
+  if (key === 'model') return norm === 'model' || norm === 'modelname' || norm === 'الموديل' || norm === 'طراز' || norm === 'الطراز';
+  return FLEET_SYN[key].some(x => norm.includes(x));
+}
+function fleetMapHeaders(row){
+  const map = {}, used = new Set();
+  const norms = (row || []).map(fleetNorm);
+  FLEET_ORDER.forEach(key => {
+    for (let i = 0; i < norms.length; i++){
+      if (used.has(i) || FLEET_SKIP.includes(norms[i])) continue;
+      if (fleetHeaderMatch(key, norms[i])){ map[key] = i; used.add(i); break; }
+    }
+  });
+  return map;
+}
+
+// Reads the sheet rows (array of arrays) into vehicle objects. Never throws on messy data.
+function fleetParseRows(rows){
+  let hi = 0, best = -1, map = {};
+  for (let r = 0; r < Math.min(rows.length, 12); r++){
+    const m = fleetMapHeaders(rows[r]);
+    const score = Object.keys(m).length;
+    if (score > best){ best = score; hi = r; map = m; }
+    if (score >= 3) break;
+  }
+  const isTotalRow = r => /(^|\|)(total|grandtotal|الاجمالي|الإجمالي|المجموع|اجمالي)/.test([r[0], r[1], r[2]].map(fleetNorm).join('|'));
+  const body = rows.slice(hi + 1).filter(r => (r || []).some(c => fleetStr(c) !== '') && !isTotalRow(r));
+  // "Model" / "الموديل" is the model YEAR in many Kuwaiti sheets: decide by what the cells hold.
+  if (map.model !== undefined && map.year === undefined){
+    const cells = body.map(r => fleetStr(r[map.model])).filter(Boolean);
+    const yearish = cells.filter(c => /^(19|20)\d{2}$/.test(c)).length;
+    if (cells.length && yearish / cells.length >= 0.7){ map.year = map.model; delete map.model; }
+  }
+  if (map.yearPlain !== undefined && map.year === undefined) map.year = map.yearPlain;
+  delete map.yearPlain;
+
+  const list = [];
+  body.forEach(r => {
+    const o = {};
+    ['dept','plate','chassis','make','vehicle','model','cls','repair','expiry'].forEach(k => {
+      if (map[k] !== undefined){ const v = fleetStr(r[map[k]]); if (v) o[k] = v; }
+    });
+    if (map.year !== undefined){ const y = fleetYear(r[map.year]); if (y) o.year = y; }
+    if (map.si !== undefined){ const n = fleetNum(r[map.si]); if (n && n > 0) o.si = n; }
+    if (map.qty !== undefined){ const q = fleetNum(r[map.qty]); if (q && q >= 1) o.qty = Math.round(q); }
+    if (o.plate || o.chassis || o.make || o.vehicle || o.model || o.si) list.push(o);
+  });
+  return { rows: list, map: map, score: Object.keys(map).length };
+}
+
+function fleetWarnings(list, map){
+  const ar = selectedLanguage === 'ar';
+  const out = [];
+  const dup = key => {
+    const seen = {}, d = [];
+    list.forEach(r => {
+      const k = String(r[key] || '').toUpperCase().replace(/[^A-Z0-9؀-ۿ]/g, '');
+      if (!k) return;
+      if (seen[k]) d.push(r[key]); else seen[k] = 1;
+    });
+    return d;
+  };
+  const dp = dup('plate'), dc = dup('chassis');
+  if (dp.length) out.push(ar ? 'أرقام لوحات مكررة: ' + dp.slice(0, 5).join('، ') : 'Duplicate plate numbers: ' + dp.slice(0, 5).join(', '));
+  if (dc.length) out.push(ar ? 'أرقام شاصي مكررة: ' + dc.slice(0, 3).join('، ') : 'Duplicate chassis numbers: ' + dc.slice(0, 3).join(', '));
+  if (map.year !== undefined){
+    const cur = new Date().getFullYear();
+    const bad = list.filter(r => !r.year || r.year < 1985 || r.year > cur + 1).length;
+    if (bad) out.push(ar ? bad + ' مركبة بدون سنة صنع صحيحة.' : bad + ' vehicle(s) have a missing or unusual year.');
+  }
+  if (map.plate !== undefined){
+    const miss = list.filter(r => !r.plate).length;
+    if (miss) out.push(ar ? miss + ' مركبة بدون رقم لوحة.' : miss + ' vehicle(s) have no plate number.');
+  }
+  if (map.si === undefined){
+    out.push(ar ? 'لا يوجد عمود للمبلغ المؤمن عليه في الملف: سيظهر العرض «حسب المبلغ المتفق عليه» بالمعدل فقط.' : 'No sum insured column in this file: the quotation will show the rate only, “as per agreed amount”.');
+  } else {
+    const miss = list.filter(r => !(r.si > 0)).length;
+    if (miss) out.push(ar ? miss + ' مركبة بدون مبلغ مؤمن عليه (يُحتسب لها الحد الأدنى للقسط).' : miss + ' vehicle(s) have no sum insured (priced at the minimum premium).');
+  }
+  return out;
 }
 
 function handleFleetFileUpload(input){
   const file = input.files && input.files[0];
   if (!file) return;
   showFleetUploadError('');
-
   const reader = new FileReader();
   reader.onload = function(e){
     try {
       const data = new Uint8Array(e.target.result);
-      const wb = XLSX.read(data, { type: 'array' });
+      const wb = XLSX.read(data, { type: 'array', cellDates: true });
       const sheet = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, blankrows: false });
-      if (!rows || !rows.length){
-        showFleetUploadError(fleetDict().fleetUploadErrEmpty);
-        return;
-      }
-      const headerRow = rows[0];
-      const colIdx = findSumInsuredColumn(headerRow);
-      if (colIdx === -1){
-        showFleetUploadError(fleetDict().fleetUploadErrNoColumn);
-        return;
-      }
-      const values = [];
-      for (let r = 1; r < rows.length; r++){
-        const raw = rows[r][colIdx];
-        const num = parseFloat(raw);
-        if (!isNaN(num) && num > 0) values.push(num);
-      }
-      if (!values.length){
-        showFleetUploadError(fleetDict().fleetUploadErrEmpty);
-        return;
-      }
-      applyFleetVehicles(values);
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, blankrows: false, defval: '' });
+      if (!rows || !rows.length){ showFleetUploadError(fleetDict().fleetUploadErrEmpty); return; }
+      const parsed = fleetParseRows(rows);
+      if (parsed.score < 1){ showFleetUploadError(fleetDict().fleetUploadErrNoColumn); return; }
+      if (!parsed.rows.length){ showFleetUploadError(fleetDict().fleetUploadErrEmpty); return; }
+      applyFleetRows(parsed.rows, fleetWarnings(parsed.rows, parsed.map));
     } catch (err) {
+      console.error(err);
       showFleetUploadError(fleetDict().fleetUploadErrParse);
     }
   };
-  reader.onerror = function(){
-    showFleetUploadError(fleetDict().fleetUploadErrParse);
-  };
+  reader.onerror = function(){ showFleetUploadError(fleetDict().fleetUploadErrParse); };
   reader.readAsArrayBuffer(file);
 }
 
-function applyFleetVehicles(values){
-  fleetVehicles = values;
-  setVal('fleetVehicleCount', values.length);
-  const siField = document.getElementById('sumInsured');
-  if (siField) siField.readOnly = true;
+function applyFleetRows(list, warnings){
+  fleetRows = list;
+  setVal('fleetVehicleCount', fleetCount());
+  // Fill "Vehicle Types" from the file when it is still empty, e.g. "MAN x12, Hino x2".
+  if (!val('fleetVehicleTypes').trim()){
+    const counts = {};
+    list.forEach(r => { const k = r.make || r.vehicle; if (k) counts[k] = (counts[k] || 0) + fleetQty(r); });
+    const top = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, 4);
+    if (top.length) setVal('fleetVehicleTypes', top.map(k => k + ' ×' + counts[k]).join(', '));
+  }
   const clearBtn = document.getElementById('fleetClearBtn');
   if (clearBtn) clearBtn.style.display = '';
+  const w = document.getElementById('fleetUploadWarn');
+  if (w) w.innerHTML = (warnings || []).map(x => '⚠ ' + escapeHtml(x)).join('<br>');
   calc();
 }
 
 function clearFleetUpload(){
-  fleetVehicles = [];
+  fleetRows = [];
   showFleetUploadError('');
   const summaryEl = document.getElementById('fleetUploadSummary');
   if (summaryEl) summaryEl.innerHTML = '';
+  const w = document.getElementById('fleetUploadWarn');
+  if (w) w.innerHTML = '';
   const fileInput = document.getElementById('fleetFileInput');
   if (fileInput) fileInput.value = '';
   const siField = document.getElementById('sumInsured');
@@ -6375,21 +6619,34 @@ function clearFleetUpload(){
   calc();
 }
 
+function fleetQty(r){ return (r && r.qty > 0) ? r.qty : 1; }
+function fleetCount(){ return fleetRows.reduce((a, r) => a + fleetQty(r), 0); }
+function isAgreedMode(){
+  if (selectedQuoteType !== 'corporate') return false;
+  const cb = document.getElementById('sumInsuredAgreed');
+  if (cb && cb.checked) return true;
+  return fleetRows.length > 0 && !fleetRows.some(r => r.si > 0);
+}
+function fleetRowBase(r, rate, min){
+  return r.si > 0 ? Math.max(r.si * rate / 100, min) : min;
+}
+
 function renderFleetUploadSummary(rate, minPerVehicle){
   const summaryEl = document.getElementById('fleetUploadSummary');
   if (!summaryEl) return;
   const dict = fleetDict();
   let atMin = 0, totalSI = 0, totalPremium = 0;
-  fleetVehicles.forEach(si => {
-    const raw = si * (rate/100);
-    const premium = Math.max(raw, minPerVehicle);
-    if (premium > raw) atMin++;
-    totalSI += si;
-    totalPremium += premium;
+  fleetRows.forEach(r => {
+    const q = fleetQty(r);
+    const raw = (r.si || 0) * (rate / 100);
+    const premium = fleetRowBase(r, rate, minPerVehicle);
+    if (premium > raw) atMin += q;
+    totalSI += (r.si || 0) * q;
+    totalPremium += premium * q;
   });
-  const atRate = fleetVehicles.length - atMin;
+  const atRate = fleetCount() - atMin;
   summaryEl.innerHTML =
-    `<strong>${fleetVehicles.length}</strong> ${dict.fleetSummaryVehicles} &mdash; ` +
+    `<strong>${fleetCount()}</strong> ${dict.fleetSummaryVehicles} &mdash; ` +
     `<strong>${atMin}</strong> ${dict.fleetSummaryAtMin}, ` +
     `<strong>${atRate}</strong> ${dict.fleetSummaryAtRate}<br>` +
     `${dict.fleetSummaryTotalSI}: <strong>KWD ${totalSI.toFixed(3)}</strong> &nbsp;&middot;&nbsp; ` +
@@ -6397,12 +6654,266 @@ function renderFleetUploadSummary(rate, minPerVehicle){
 }
 
 function downloadFleetTemplate(){
-  const header = ['Vehicle No.', 'Plate Number', 'Make', 'Model', 'Sum Insured'];
-  const example = ['1', 'KWT 12345', 'Toyota', 'Camry', 5000];
-  const ws = XLSX.utils.aoa_to_sheet([header, example]);
+  const header = ['#', 'Department', 'Plate Number', 'Chassis No.', 'Brand', 'Model', 'Year', 'Class', 'Sum Insured (KWD)'];
+  const rows = [
+    [1, 'Sales', '60/39097', 'JTDBT923871234567', 'Toyota', 'Yaris', 2021, 'Light', 4500],
+    [2, 'Operations', '23/24390', '', 'Golden Dragon', 'Bus', 2026, 'Heavy', 18000]
+  ];
+  const ws = XLSX.utils.aoa_to_sheet([header].concat(rows));
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Fleet');
   XLSX.writeFile(wb, 'fleet_upload_template.xlsx');
+}
+
+// ---------- Per-vehicle add-ons (GCC extension, waiver of recourse, replacement car) ----------
+function corpAddonState(){
+  const g = id => document.getElementById(id);
+  return {
+    gcc: !!(g('caGcc') && g('caGcc').checked),
+    gccRate: g('caGccRate') ? (parseFloat(g('caGccRate').value) || 0) : 1,
+    waiver: g('caWaiver') ? g('caWaiver').value : '',
+    repl: !!(g('caRepl') && g('caRepl').checked),
+    replAmt: g('caReplAmt') ? (parseFloat(g('caReplAmt').value) || 0) : 0,
+    replFrom: g('caReplFrom') ? (parseInt(g('caReplFrom').value, 10) || 0) : 0
+  };
+}
+function setCorpAddonState(st){
+  st = st || {};
+  const g = id => document.getElementById(id);
+  if (g('caGcc')) g('caGcc').checked = !!st.gcc;
+  if (g('caGccRate')) g('caGccRate').value = (st.gccRate !== undefined && st.gccRate !== '') ? st.gccRate : 1;
+  if (g('caWaiver')) g('caWaiver').value = st.waiver || '';
+  if (g('caRepl')) g('caRepl').checked = !!st.repl;
+  if (g('caReplAmt')) g('caReplAmt').value = (st.replAmt !== undefined && st.replAmt !== '') ? st.replAmt : 35;
+  if (g('caReplFrom')) g('caReplFrom').value = st.replFrom || '';
+}
+function corpVehicleCount(){
+  return fleetRows.length ? fleetCount() : (parseInt(val('fleetVehicleCount'), 10) || 0);
+}
+function corpAddonAmounts(){
+  const st = corpAddonState();
+  const n = corpVehicleCount();
+  const agreed = isAgreedMode();
+  let gcc = null, wv = 0, rp = 0, rpCount = 0;
+  if (st.gcc){
+    if (agreed) gcc = null;
+    else if (fleetRows.some(r => r.si > 0)) gcc = fleetRows.reduce((a, r) => a + (r.si > 0 ? r.si * st.gccRate / 100 * fleetQty(r) : 0), 0);
+    else gcc = (parseFloat(val('sumInsured')) || 0) * st.gccRate / 100;
+  }
+  if (st.waiver) wv = n * parseFloat(st.waiver);
+  if (st.repl){
+    rpCount = (st.replFrom && fleetRows.length) ? fleetRows.filter(r => r.year && r.year >= st.replFrom).reduce((a, r) => a + fleetQty(r), 0) : n;
+    rp = rpCount * st.replAmt;
+  }
+  return { st: st, n: n, agreed: agreed, gcc: gcc, wv: wv, rp: rp, rpCount: rpCount };
+}
+function syncCorpAddons(){
+  document.querySelectorAll('#addonRows tr[data-corp-addon]').forEach(tr => tr.remove());
+  if (selectedQuoteType !== 'corporate') { updateAddonEmptyHint(); return; }
+  const A = corpAddonAmounts();
+  const ar = selectedLanguage === 'ar';
+  const f3 = v => (v || 0).toFixed(3);
+  const rows = [];
+  if (A.st.gcc){
+    rows.push({ key: 'gcc',
+      name: ar ? `التمديد الجغرافي لدول مجلس التعاون (عدا العراق) — ${A.st.gccRate}% من قيمة المركبة${A.agreed ? ' (على المبلغ المتفق عليه)' : ''}`
+               : `GCC geographical extension (excl. Iraq) — ${A.st.gccRate}% of vehicle value${A.agreed ? ' (on the agreed amount)' : ''}`,
+      term: ar ? 'تمديد جغرافي لدول مجلس التعاون الخليجي (عدا العراق)، والحوادث داخل دول المجلس مغطاة بنسبة 75% من تكلفة التصليح.'
+               : 'Geographical extension to GCC countries (excluding Iraq); accidents within GCC countries are covered up to 75% of the cost of repair.',
+      amount: A.gcc === null ? '' : f3(A.gcc) });
+  }
+  if (A.st.waiver){
+    rows.push({ key: 'waiver',
+      name: ar ? `عدم حق الرجوع — ${A.n} × ${A.st.waiver} د.ك` : `Waiver of recourse — ${A.n} × KWD ${A.st.waiver}`,
+      term: ar ? 'عدم حق الرجوع (التنازل عن حق الحلول) مشمول لجميع المركبات.' : 'Waiver of right of recourse (subrogation) is included for all vehicles.',
+      amount: f3(A.wv) });
+  }
+  if (A.st.repl){
+    rows.push({ key: 'repl',
+      name: ar ? `سيارة بديلة — ${A.rpCount} × ${A.st.replAmt} د.ك${A.st.replFrom ? ' (موديل ' + A.st.replFrom + ' وما فوق)' : ''}`
+               : `Replacement car — ${A.rpCount} × KWD ${A.st.replAmt}${A.st.replFrom ? ' (model ' + A.st.replFrom + ' and above)' : ''}`,
+      term: ar ? 'سيارة بديلة مشمولة' + (A.st.replFrom ? ' للمركبات موديل ' + A.st.replFrom + ' وما فوق.' : ' لجميع المركبات.')
+               : 'Replacement car is included' + (A.st.replFrom ? ' for vehicles of model year ' + A.st.replFrom + ' and above.' : ' for all vehicles.'),
+      amount: f3(A.rp) });
+  }
+  const tbody = document.getElementById('addonRows');
+  rows.slice().reverse().forEach(r => {
+    const tr = document.createElement('tr');
+    tr.dataset.corpAddon = r.key;
+    tr.dataset.termText = r.term;
+    tr.innerHTML = `
+      <td><input type="text" value="${escapeAttr(r.name)}" readonly /></td>
+      <td class="amt-col"><input type="number" class="amt ltr-field" step="0.001" value="${escapeAttr(r.amount)}" readonly /></td>
+      <td class="rm"></td>`;
+    tbody.insertBefore(tr, tbody.firstChild);
+  });
+  updateAddonEmptyHint();
+}
+
+// ---------- Vehicle schedule (printed annex) ----------
+function fleetFmt(n){ return (n || 0).toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 }); }
+function buildFleetSchedule(){
+  if (selectedQuoteType !== 'corporate' || !fleetRows.length) return null;
+  const ar = selectedLanguage === 'ar';
+  const agreed = isAgreedMode();
+  const rate = parseFloat(val('rate')) || 0;
+  const min = parseFloat(val('minPremiumPerVehicle')) || 0;
+  const st = corpAddonState();
+  const has = k => fleetRows.some(r => r[k] !== undefined && r[k] !== '' && r[k] !== null);
+  const L = ar ? {
+    idx:'م', dept:'القسم / الشركة', plate:'رقم اللوحة', chassis:'رقم الشاصي', vehicle:'المركبة', make:'الصنع', model:'الموديل',
+    qty:'العدد', year:'سنة الصنع', cls:'الفئة', repair:'التصليح', expiry:'انتهاء الوثيقة الحالية', si:'المبلغ المؤمن عليه (د.ك)',
+    base:'القسط (د.ك)', gcc:'التمديد الجغرافي (د.ك)', waiver:'عدم حق الرجوع (د.ك)', repl:'سيارة بديلة (د.ك)', total:'إجمالي القسط (د.ك)', totalAll:'إجمالي القسط لجميع المركبات (د.ك)', totalRow:'الإجمالي'
+  } : {
+    idx:'#', dept:'Department / Company', plate:'Plate No.', chassis:'Chassis No.', vehicle:'Vehicle', make:'Brand', model:'Model',
+    qty:'Qty', year:'Year', cls:'Class', repair:'Repair', expiry:'Current Policy Expiry', si:'Sum Insured (KWD)',
+    base:'Premium (KWD)', gcc:'GCC Ext. (KWD)', waiver:'Waiver (KWD)', repl:'Replacement Car (KWD)', total:'Total Premium (KWD)', totalAll:'Total for all vehicles (KWD)', totalRow:'Total'
+  };
+  const cols = [{ k: 'idx', label: L.idx }];
+  ['dept','plate','chassis','vehicle','make','model','year','cls','repair','expiry'].forEach(k => { if (has(k)) cols.push({ k: k, label: L[k] }); });
+  const grouped = fleetRows.some(r => fleetQty(r) > 1);
+  if (grouped) cols.push({ k: 'qty', label: L.qty });
+  if (!agreed){
+    if (has('si')) cols.push({ k: 'si', label: L.si });
+    cols.push({ k: 'base', label: L.base });
+    if (st.gcc) cols.push({ k: 'gcc', label: L.gcc });
+    if (st.waiver) cols.push({ k: 'waiver', label: L.waiver });
+    if (st.repl) cols.push({ k: 'repl', label: L.repl });
+    if (st.gcc || st.waiver || st.repl || grouped) cols.push({ k: 'total', label: grouped ? L.totalAll : L.total });
+  }
+  const tot = { si: 0, base: 0, gcc: 0, waiver: 0, repl: 0, total: 0 };
+  const rows = fleetRows.map((r, i) => {
+    const base = agreed ? 0 : fleetRowBase(r, rate, min);
+    const gcc = (!agreed && st.gcc && r.si > 0) ? r.si * st.gccRate / 100 : 0;
+    const wv = (!agreed && st.waiver) ? parseFloat(st.waiver) : 0;
+    const rp = (!agreed && st.repl && (!st.replFrom || (r.year && r.year >= st.replFrom))) ? st.replAmt : 0;
+    const total = base + gcc + wv + rp;
+    const q = fleetQty(r);
+    tot.si += (r.si || 0) * q; tot.base += base * q; tot.gcc += gcc * q; tot.waiver += wv * q; tot.repl += rp * q; tot.total += total * q;
+    const money = { si: r.si > 0 ? fleetFmt(r.si) : '—', base: fleetFmt(base), gcc: fleetFmt(gcc), waiver: fleetFmt(wv), repl: rp ? fleetFmt(rp) : '—', total: fleetFmt(total * q), qty: String(q) };
+    return cols.map(c => c.k === 'idx' ? String(i + 1) : (money[c.k] !== undefined ? money[c.k] : (r[c.k] !== undefined ? String(r[c.k]) : '')));
+  });
+  const totals = cols.map((c, i) => {
+    if (i === 0) return '';
+    if (i === 1 && !['si','base','gcc','waiver','repl','total','qty'].includes(c.k)) return L.totalRow + ' (' + fleetCount() + ')';
+    if (c.k === 'qty') return String(fleetCount());
+    if (grouped && !['si','total'].includes(c.k)) return '';
+    if (['si','base','gcc','waiver','repl','total'].includes(c.k)) return fleetFmt(tot[c.k]);
+    return '';
+  });
+  const notes = [];
+  const minTxt = min ? (ar ? ` بحد أدنى ${min} د.ك لكل مركبة` : `, subject to a minimum of KWD ${min} per vehicle`) : '';
+  if (agreed){
+    notes.push(ar ? `القسط لكل مركبة = ${rate}% من المبلغ المؤمن عليه المتفق عليه${minTxt}.` : `Premium per vehicle = ${rate}% of the agreed sum insured${minTxt}.`);
+    notes.push(ar ? 'يُتفق على المبالغ المؤمن عليها فور استلام قيم المركبات من المؤمن له.' : 'Sums insured to be agreed once the vehicle values are received from the Insured.');
+  } else {
+    notes.push(ar ? `القسط لكل مركبة = ${rate}% من المبلغ المؤمن عليه${minTxt}.` : `Premium per vehicle = ${rate}% of the sum insured${minTxt}.`);
+  }
+  const fee = val('supervisionFee');
+  if (fee) notes.push(ar ? `تُضاف رسوم الإصدار والإشراف (${fee} د.ك) إلى إجمالي القسط.` : `The issuance fee (KWD ${fee}) is added to the total premium.`);
+  return { cols: cols.map(c => ({ k: c.k, label: c.label })), rows: rows, totals: agreed ? null : totals, notes: notes };
+}
+function renderFleetSchedule(){
+  const sec = document.getElementById('fleetScheduleSection');
+  const wrap = document.getElementById('fleetScheduleWrap');
+  const notesEl = document.getElementById('fleetScheduleNotes');
+  if (!sec || !wrap) return;
+  const sch = buildFleetSchedule();
+  if (!sch){ sec.style.display = 'none'; wrap.innerHTML = ''; if (notesEl) notesEl.innerHTML = ''; return; }
+  sec.style.display = '';
+  const numK = ['si','base','gcc','waiver','repl','total'];
+  const cls = i => 'c-' + sch.cols[i].k + (numK.includes(sch.cols[i].k) ? ' num' : '');
+  const th = sch.cols.map(c => `<th>${escapeHtml(c.label)}</th>`).join('');
+  const body = sch.rows.map(r => '<tr>' + r.map((v, i) => `<td class="${cls(i)}">${escapeHtml(v)}</td>`).join('') + '</tr>').join('');
+  const foot = sch.totals ? '<tr class="tot">' + sch.totals.map((v, i) => `<td class="${cls(i)}">${escapeHtml(v)}</td>`).join('') + '</tr>' : '';
+  wrap.innerHTML = `<table class="fleet-sched${sch.cols.length >= 9 ? ' dense' : ''}"><thead><tr>${th}</tr></thead><tbody>${body}${foot}</tbody></table>`;
+  if (notesEl) notesEl.innerHTML = sch.notes.map(n => '<p>• ' + escapeHtml(n) + '</p>').join('');
+}
+
+// ---------- "Sum insured to be agreed" display ----------
+function updateAgreedNote(){
+  const agreed = isAgreedMode();
+  const el = document.getElementById('agreedNote');
+  ['sumInsured', 'basePremium', 'totalPremium'].forEach(id => {
+    const input = document.getElementById(id);
+    const box = input && input.closest('.box');
+    if (box) box.style.display = (selectedQuoteType === 'corporate' && agreed) ? 'none' : '';
+  });
+  const siField = document.getElementById('sumInsured');
+  if (agreed){
+    if (siField){ siField.value = ''; siField.readOnly = true; }
+  } else if (siField && !fleetRows.some(r => r.si > 0)){
+    siField.readOnly = false;
+  }
+  if (!el) return;
+  if (!agreed){ el.style.display = 'none'; el.innerHTML = ''; return; }
+  const ar = selectedLanguage === 'ar';
+  const rate = parseFloat(val('rate')) || 0;
+  const min = parseFloat(val('minPremiumPerVehicle')) || 0;
+  const rateTxt = rate ? rate + '%' : '—';
+  el.innerHTML = ar
+    ? `المبلغ المؤمن عليه: <strong>حسب المبلغ المتفق عليه</strong>.<br>القسط: <strong>${rateTxt}</strong> من المبلغ المؤمن عليه لكل مركبة${min ? '، بحد أدنى <strong>' + min + ' د.ك</strong> لكل مركبة' : ''}، بالإضافة إلى رسوم الإصدار.`
+    : `Sum insured: <strong>as per agreed amount</strong>.<br>Premium: <strong>${rateTxt}</strong> of the agreed sum insured per vehicle${min ? ', minimum <strong>KWD ' + min + '</strong> per vehicle' : ''}, plus the issuance fee.`;
+  el.style.display = '';
+}
+
+// ---------- Wording that depends on where the vehicles are repaired ----------
+const CORP_REPAIR_FIELDS = ['atKnownWindshield', 'atKnownRimsGlass', 'atUnknownWindshield', 'atUnknownRimsGlass'];
+function applyCorpRepairWording(){
+  if (selectedQuoteType !== 'corporate') return;
+  const inside = val('repairLocation') === 'Inside Agency';
+  const dict = TRANSLATIONS[selectedLanguage] || TRANSLATIONS.en;
+  const norm = t => String(t || '').replace(/\s+/g, ' ').trim();
+  CORP_REPAIR_FIELDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const known = [];
+    ['en', 'ar'].forEach(l => { known.push(norm(TRANSLATIONS[l][id + 'DefaultCorp']), norm(TRANSLATIONS[l][id + 'DefaultCorpIn'])); });
+    const cur = norm(el.innerText);
+    if (!cur || known.includes(cur)){
+      el.innerText = dict[id + (inside ? 'DefaultCorpIn' : 'DefaultCorp')] || '';
+    }
+  });
+}
+
+// ---------- Second option (the same client, opposite repair type, its own rate) ----------
+async function makeOtherOption(){
+  if (selectedQuoteType !== 'corporate') return;
+  const loc = val('repairLocation');
+  if (!loc){ alert(selectedLanguage === 'ar' ? 'اختر نوع التصليح (داخل / خارج الوكالة) أولاً.' : 'Choose the repair location (Inside / Outside Agency) first.'); return; }
+  const newLoc = loc === 'Inside Agency' ? 'Outside Agency' : 'Inside Agency';
+  const label = l => l === 'Inside Agency' ? (selectedLanguage === 'ar' ? 'داخل الوكالة' : 'Agency repair') : (selectedLanguage === 'ar' ? 'خارج الوكالة' : 'Out of Agency');
+  const rateIn = prompt(selectedLanguage === 'ar' ? 'المعدل % للخيار الجديد (اتركه فارغاً لإدخاله لاحقاً):' : 'Rate % for the new option (leave empty to enter it later):', '');
+  if (rateIn === null) return;
+  const pre = selectedLanguage === 'ar' ? ['الخيار أ — ', 'الخيار ب — '] : ['Option A — ', 'Option B — '];
+  const base = collectFormData();
+  const firstLabel = (val('optionLabel') || '').trim() || (pre[0] + label(loc));
+  base.optionLabel = firstLabel;
+  const d = JSON.parse(JSON.stringify(base));
+  delete d.signature;
+  d.repairLocation = newLoc;
+  d.rate = String(rateIn).replace(/[^0-9.]/g, '');
+  d.optionLabel = pre[1] + label(newLoc);
+  d.totalManuallyEdited = false;
+  d.dateIssued = formatDisplayDate(new Date());
+  // Save the current one first so nothing is lost.
+  if (currentQuotationId){
+    const { error: upErr } = await supabaseClient.from('quotations').update({ data: base, quote_type: selectedQuoteType }).eq('id', currentQuotationId);
+    if (upErr){ console.error(upErr); alert('Could not save the current quotation — check your connection and try again.'); return; }
+  }
+  const { data: row, error } = await supabaseClient.from('quotations')
+    .insert({ quote_type: 'corporate', status: 'draft', data: d, created_by_email: currentUserEmail })
+    .select().single();
+  if (error){ console.error(error); alert('Could not create the second option — check your connection and try again.'); return; }
+  currentQuotationId = row.id;
+  currentStage = 'open';
+  applyLanguage(d.language || 'en');
+  resetForm();
+  populateFormData(d);
+  document.getElementById('quoteNo').value = '';
+  openQuotationForm('corporate');
+  applyCorpRepairWording();
+  calc();
 }
 
 function removeRow(btn){
