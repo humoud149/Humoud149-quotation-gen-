@@ -3915,6 +3915,8 @@ var qrcode = function() {
   .combo-item.combo-free{ color: #6b5126; border-top: 1px solid var(--line); background: #fbf6ee; }
   .combo-empty{ padding: 12px 14px; font-size: 14px; color: var(--muted); }
   @media print{ .combo-list{ display: none !important; } .combo-input{ background-image: none; padding-right: 0 !important; } }
+
+  .rate-hint-auto{ background: var(--cream); border: 1px solid var(--line); }
   @media (prefers-reduced-motion: reduce){
     *{ transition: none !important; animation: none !important; }
   }
@@ -4112,6 +4114,7 @@ var qrcode = function() {
               <span class="suffix">%</span>
             </div>
             <div id="rateHint" class="rate-hint no-print" style="display:none"></div>
+            <div id="autoRateHint" class="rate-hint rate-hint-auto no-print" style="display:none"></div>
           </div>
           <div class="box">
             <label data-i18n="lblBasePremium">Base Premium</label>
@@ -5924,7 +5927,53 @@ function findGuidedRate(){
   });
   return best;
 }
+let autoRateCache = { key: '', data: null };
+async function updateAutoRate(){
+  const box = document.getElementById('autoRateHint');
+  if (!box) return;
+  const make = val('vehicleMake').trim(), model = val('vehicleModel').trim();
+  const yr = parseInt(val('vehicleYear'), 10);
+  if (selectedQuoteType !== 'individual' || !make || !model){ box.style.display = 'none'; return; }
+  const key = [make, model, isNaN(yr) ? '' : yr, currentQuotationId || ''].join('|').toLowerCase();
+  let d;
+  if (autoRateCache.key === key){ d = autoRateCache.data; }
+  else {
+    try {
+      const { data, error } = await supabaseClient.rpc('suggest_rate',
+        { p_make: make, p_model: model, p_year: isNaN(yr) ? null : yr, p_exclude: currentQuotationId || null });
+      if (error) throw error;
+      d = (data && data[0]) || null;
+    } catch(e){ box.style.display = 'none'; return; }       // function not installed yet, or offline: stay quiet
+    autoRateCache = { key, data: d };
+    // The form may have changed while we waited.
+    if (val('vehicleMake').trim() !== make || val('vehicleModel').trim() !== model){ return; }
+  }
+  const n = d ? Number(d.n) : 0;
+  const label = make + ' ' + model;
+  const fmt = x => String(Number(Number(x).toFixed(2)));
+  box.innerHTML = '';
+  if (n < 1){ box.style.display = 'none'; return; }
+  const t = document.createElement('span');
+  if (n < 3){
+    t.textContent = 'Only ' + n + ' previous quotation' + (n > 1 ? 's' : '') + ' for ' + label + ': too few to suggest a rate.';
+    box.appendChild(t); box.style.display = 'flex'; return;
+  }
+  const cur = parseFloat(val('rate'));
+  let txt = 'From ' + n + ' previous quotations for ' + label + (d.scope === 'year' ? ' (models within 2 years of ' + yr + ')' : '') +
+            ': typical rate ' + fmt(d.median_rate) + '%, range ' + fmt(d.min_rate) + '\u2013' + fmt(d.max_rate) + '%.';
+  if (Number(d.accepted_n) > 0) txt += ' ' + d.accepted_n + ' accepted by the client, averaging ' + fmt(d.accepted_avg) + '%.';
+  t.textContent = txt;
+  box.appendChild(t);
+  if (cur !== Number(fmt(d.median_rate))){
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'Use ' + fmt(d.median_rate) + '%';
+    b.onclick = () => { document.getElementById('rate').value = Number(fmt(d.median_rate)); calc(); updateAutoRate(); updateRateHint(); };
+    box.appendChild(b);
+  }
+  box.style.display = 'flex';
+}
 async function updateRateHint(){
+  updateAutoRate();
   const el = document.getElementById('rateHint');
   if (!el) return;
   if (selectedQuoteType !== 'individual'){ el.style.display = 'none'; return; }
