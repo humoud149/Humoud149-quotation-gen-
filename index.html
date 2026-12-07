@@ -4182,7 +4182,7 @@ var qrcode = function() {
       </table>
 
       <div class="at-head" style="margin-top:22px;">
-        <div class="at-group-title" data-i18n="atGroupUnknown">Unknown Accident</div>
+        <div class="at-group-title" data-i18n="atGroupUnknown">Single-Party Accident (Unknown)</div>
         <table class="at-table">
           <tr><td class="at-label" data-i18n="atLabelDefinition">Definition</td><td class="at-value" id="atUnknownDefinition" contenteditable="true"></td></tr>
           <tr><td class="at-label" data-i18n="atLabelCoverage">Coverage</td><td class="at-value" id="atUnknownCoverage" contenteditable="true"></td></tr>
@@ -4207,7 +4207,7 @@ var qrcode = function() {
       </div>
 
       <div class="corp-only corp-section">
-        <div class="section-title" data-i18n="secGeneralExclusions">General Exclusions (Known &amp; Unknown Accident)</div>
+        <div class="section-title" data-i18n="secGeneralExclusions">General Exclusions (Known Accident &amp; Single-Party Accident)</div>
         <div class="terms">
           <div id="generalExclusions" class="terms-editable" contenteditable="true"></div>
         </div>
@@ -4226,7 +4226,7 @@ var qrcode = function() {
         <div id="terms" class="terms-editable" contenteditable="true">1. Repair inside the agency.
 2. No deductible.
 3. No depreciation on spare parts.
-4. Unknown accident: 10% of the vehicle value, up to a maximum of KWD 1,250; any amount above this is borne by the insured at 50% of the total repair cost.
+4. Single-Party Accident (Unknown): 10% of the vehicle value, up to a maximum of KWD 1,250; any amount above this is borne by the insured at 50% of the total repair cost.
 5. Front windshield: covered once inside the agency only, and the second time at 50% (provided the current windshield is original, otherwise replacement will be outside the agency).</div>
         <div id="termsAddons" class="terms-addons" style="display:none"></div>
       </div>
@@ -4270,7 +4270,7 @@ var qrcode = function() {
 
       <div class="ref-page indiv-only" dir="rtl">
         <div class="section-title" style="margin-top:0;">استثناءات من التغطية</div>
-        <p class="ref-subnote">للحادث المعلوم والمجهول</p>
+        <p class="ref-subnote">للحادث المعلوم وحادث الطرف الواحد</p>
         <ol class="ref-exclusions">
           <li>السرقة بسبب الإهمال</li>
           <li>الفيضانات وجميع الكوارث الطبيعية بما في ذلك الأمطار</li>
@@ -4436,7 +4436,7 @@ const TRANSLATIONS = {
     secAccidentTerms: 'Accident Terms',
     atHint: 'Click any value below to edit it for this quotation.',
     atGroupKnown: 'Known Accident',
-    atGroupUnknown: 'Unknown Accident',
+    atGroupUnknown: 'Single-Party Accident (Unknown)',
     atLabelDefinition: 'Definition',
     atLabelCoverage: 'Coverage',
     atLabelDeductible: 'Deductible',
@@ -4473,12 +4473,12 @@ const TRANSLATIONS = {
     atUnknownWindshieldDefaultCorp: 'Out-of-agency replacement, commercial windshields only.',
     atUnknownRimsGlassDefaultCorp: 'Side/rear window glass: covered, out-of-agency replacement, once, subject to 25% deductible.',
     atUnknownFireTheftDefaultCorp: '30% deductible of the sum insured amount.',
-    atUnknownTotalLossDefaultCorp: 'Reimbursed as per Unknown Accident limits.',
+    atUnknownTotalLossDefaultCorp: 'Reimbursed as per Single-Party Accident (Unknown) limits.',
     atUnknownOffRoadDefaultCorp: 'Coverage is limited to 50% of the repair cost during the policy period.',
 
     secExclusions: 'Exclusions',
     exclusionsDefault: '1. Tires and rims\n2. Camera\n3. Radar',
-    secGeneralExclusions: 'General Exclusions (Known & Unknown Accident)',
+    secGeneralExclusions: 'General Exclusions (Known Accident & Single-Party Accident)',
     generalExclusionsDefault:
 `1. Any damage as a result of armed robbery and theft.
 2. Mechanical and electrical components, hydraulic systems, lifts, or any other equipment mounted on the vehicle and operating on external or internal power.
@@ -4520,7 +4520,7 @@ In the event of loss or damage to the interest to be insured hereunder, GIG Kuwa
 `1. Repair inside the agency.
 2. No deductible.
 3. No depreciation on spare parts.
-4. Unknown accident: 10% of the vehicle value, up to a maximum of KWD 1,250; any amount above this is borne by the insured at 50% of the total repair cost.
+4. Single-Party Accident (Unknown): 10% of the vehicle value, up to a maximum of KWD 1,250; any amount above this is borne by the insured at 50% of the total repair cost.
 5. Front windshield: covered once inside the agency only, and the second time at 50% (provided the current windshield is original, otherwise replacement will be outside the agency).`
   },
   ar: {
@@ -4603,7 +4603,7 @@ In the event of loss or damage to the interest to be insured hereunder, GIG Kuwa
     secAccidentTerms: 'شروط الحوادث',
     atHint: 'اضغط على أي قيمة أدناه لتعديلها لهذا العرض.',
     atGroupKnown: 'الحادث المعلوم',
-    atGroupUnknown: 'الحادث المجهول',
+    atGroupUnknown: 'حادث الطرف الواحد',
     atLabelDefinition: 'تعريف',
     atLabelCoverage: 'التغطية',
     atLabelDeductible: 'مبلغ التحمل',
@@ -4640,12 +4640,12 @@ In the event of loss or damage to the interest to be insured hereunder, GIG Kuwa
     atUnknownWindshieldDefaultCorp: 'تبديل خارج الوكالة، زجاج أمامي تجاري فقط.',
     atUnknownRimsGlassDefaultCorp: 'زجاج النوافذ الجانبية والخلفية: مغطى، تبديل خارج الوكالة، مرة واحدة، بتحمل 25%.',
     atUnknownFireTheftDefaultCorp: '30% تحمل من مبلغ التأمين.',
-    atUnknownTotalLossDefaultCorp: 'يتم التعويض حسب حدود الحادث المجهول.',
+    atUnknownTotalLossDefaultCorp: 'يتم التعويض حسب حدود حادث الطرف الواحد.',
     atUnknownOffRoadDefaultCorp: 'التغطية محدودة بـ 50% من تكلفة التصليح خلال مدة الوثيقة.',
 
     secExclusions: 'الاستثناءات',
     exclusionsDefault: '1. الرنجات والإطارات\n2. الكاميرات\n3. الرادارات',
-    secGeneralExclusions: 'الاستثناءات العامة (الحادث المعلوم والمجهول)',
+    secGeneralExclusions: 'الاستثناءات العامة (الحادث المعلوم وحادث الطرف الواحد)',
     generalExclusionsDefault:
 `1. أي ضرر ناتج عن السرقة بالسطو المسلح.
 2. الأجزاء الميكانيكية والكهربائية، الأنظمة الهيدروليكية، الروافع، أو أي معدات أخرى مثبتة على المركبة وتعمل بطاقة خارجية أو داخلية.
@@ -4687,7 +4687,7 @@ In the event of loss or damage to the interest to be insured hereunder, GIG Kuwa
 `1. تصليح داخل الوكالة.
 2. بدون تحمل.
 3. بدون استهلاك على قطع الغيار.
-4. المجهول: 10% من قيمة المركبة بحد أقصى 1250 د.ك وما زاد عن ذلك يتحمل المؤمن له 50% من اجمالي التصليح.
+4. حادث الطرف الواحد: 10% من قيمة المركبة بحد أقصى 1250 د.ك وما زاد عن ذلك يتحمل المؤمن له 50% من اجمالي التصليح.
 5. الزجاج الامامي: مغطى مرة واحدة داخل الوكالة فقط والمرة الثانية 50% (شرط أن يكون الزجاج الحالي أصلي، وإلا سيكون التبديل خارج الوكالة).`
   }
 };

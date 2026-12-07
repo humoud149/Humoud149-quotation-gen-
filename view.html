@@ -2705,12 +2705,12 @@ const T = {
     secCoverage: 'Coverage & Premium', lblSumInsured: 'Sum Insured', lblRate: 'Rate', lblBasePremium: 'Base Premium',
     lblRepairLocation: 'Repair Location', lblSupervisionFee: 'Supervision & Issuance Fees', lblIssuanceFee: 'Issuance Fee',
     optInsideAgency: 'Inside Agency', optOutsideAgency: 'Outside Agency',
-    secAccidentTerms: 'Accident Terms', atGroupKnown: 'Known Accident', atGroupUnknown: 'Unknown Accident',
+    secAccidentTerms: 'Accident Terms', atGroupKnown: 'Known Accident', atGroupUnknown: 'Single-Party Accident (Unknown)',
     atLabelDefinition: 'Definition', atLabelCoverage: 'Coverage', atLabelDeductible: 'Deductible',
     atLabelDepreciation: 'Depreciation Rate', atLabelWindshield: 'Front Windshield',
     atLabelRimsGlass: 'Rims, Tires, Wheels, Panoramic Sunroof, Front & Rear Cameras, Radars, Underbody Damage & Accessories', atLabelTotalLoss: 'Total Loss Depreciation',
     atLabelFireTheft: 'Fire & Theft Deductible', atLabelOffRoad: 'Off-Road Accidents',
-    secExclusions: 'Exclusions', secGeneralExclusions: 'General Exclusions (Known & Unknown Accident)', secSpecialConditions: 'Special Conditions',
+    secExclusions: 'Exclusions', secGeneralExclusions: 'General Exclusions (Known Accident & Single-Party Accident)', secSpecialConditions: 'Special Conditions',
     addonHeaderName: 'Add-on / Benefit', addonHeaderAmount: 'Amount (KWD)', addonSubtotalLabel: 'Add-ons Subtotal: KWD',
     lblTotalPremium: 'Total Premium', secTerms: 'Terms & Conditions',
     lblPreparedBy: 'Prepared By', lblContactNumber: 'Contact Number', lblClientSignature: 'Client Signature',
@@ -2732,12 +2732,12 @@ const T = {
     secCoverage: 'التغطية وقسط التأمين', lblSumInsured: 'مبلغ التأمين', lblRate: 'النسبة', lblBasePremium: 'القسط الأساسي',
     lblRepairLocation: 'مكان التصليح', lblSupervisionFee: 'رسوم الرقابة والإشراف + الإصدار', lblIssuanceFee: 'رسوم الإصدار',
     optInsideAgency: 'داخل الوكالة', optOutsideAgency: 'خارج الوكالة',
-    secAccidentTerms: 'شروط الحوادث', atGroupKnown: 'الحادث المعلوم', atGroupUnknown: 'الحادث المجهول',
+    secAccidentTerms: 'شروط الحوادث', atGroupKnown: 'الحادث المعلوم', atGroupUnknown: 'حادث الطرف الواحد',
     atLabelDefinition: 'تعريف', atLabelCoverage: 'التغطية', atLabelDeductible: 'مبلغ التحمل',
     atLabelDepreciation: 'نسبة الاستهلاك', atLabelWindshield: 'الزجاج الامامي',
     atLabelRimsGlass: 'الرنجات والتواير ،والاطارات، وفتحة السقف البانوراما ، والكاميرات الأمامية والخلفية ، والرادارات ، والأضرار السفليه وملاحقها', atLabelTotalLoss: 'نسبة استهلاك الخسارة الكلية',
     atLabelFireTheft: 'تحمل الحريق والسرقة', atLabelOffRoad: 'حوادث خارج الطريق',
-    secExclusions: 'الاستثناءات', secGeneralExclusions: 'الاستثناءات العامة (الحادث المعلوم والمجهول)', secSpecialConditions: 'شروط خاصة',
+    secExclusions: 'الاستثناءات', secGeneralExclusions: 'الاستثناءات العامة (الحادث المعلوم وحادث الطرف الواحد)', secSpecialConditions: 'شروط خاصة',
     addonHeaderName: 'الإضافات / المزايا', addonHeaderAmount: 'المبلغ (د.ك)', addonSubtotalLabel: 'إجمالي الإضافات: د.ك',
     lblTotalPremium: 'إجمالي القسط', secTerms: 'الشروط والأحكام',
     lblPreparedBy: 'أُعد بواسطة', lblContactNumber: 'رقم التواصل', lblClientSignature: 'توقيع العميل',
@@ -2970,7 +2970,7 @@ async function loadQuotation(){
         ${isCorp ? '' : `
         <div class="ref-page" dir="rtl">
           <div class="section-title" style="margin-top:0;">استثناءات من التغطية</div>
-          <p class="ref-subnote">للحادث المعلوم والمجهول</p>
+          <p class="ref-subnote">للحادث المعلوم وحادث الطرف الواحد</p>
           <ol class="ref-exclusions">
             <li>السرقة بسبب الإهمال</li>
             <li>الفيضانات وجميع الكوارث الطبيعية بما في ذلك الأمطار</li>
