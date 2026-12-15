@@ -3350,6 +3350,9 @@ var qrcode = function() {
      more specific rule (e.g. ".field label") would otherwise force them visible. */
   #quoteSheet:not(.type-corporate) .corp-only{ display: none !important; }
   #quoteSheet.type-corporate .ind-only{ display: none !important; }
+  .nva-row{ display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12.5px; font-weight:600; cursor:pointer; text-transform:none; letter-spacing:0; }
+  .nva-row input{ width:auto; margin:0; }
+  .nva-note{ margin-top:4px; font-size:12px; color:#8a5a00; }
   .ded-picker{ display:flex; align-items:center; gap:10px; margin:8px 0 14px; flex-wrap:wrap; }
   .ded-picker label{ margin:0; font-weight:600; }
   .ded-picker select{ min-width:200px; }
@@ -4102,7 +4105,9 @@ var qrcode = function() {
           </select>
         </div>
         <div class="field"><label data-i18n="lblPlate">Plate Number</label><input type="text" id="plateNumber" class="ltr-field" /></div>
-        <div class="field"><label data-i18n="lblChassis">Chassis No.</label><input type="text" id="chassisNo" class="ltr-field" maxlength="25" placeholder="Full 17-character VIN" oninput="this.classList.remove('field-error'); scheduleVinCheck()" onblur="runVinCheck()" /><div id="vinWarn" class="vin-warn no-print" role="alert" style="display:none"></div></div>
+        <div class="field"><label data-i18n="lblChassis">Chassis No.</label><input type="text" id="chassisNo" class="ltr-field" maxlength="25" placeholder="Full 17-character VIN" oninput="this.classList.remove('field-error'); onNewFromAgencyChange()" onblur="runVinCheck()" /><div id="vinWarn" class="vin-warn no-print" role="alert" style="display:none"></div>
+          <label class="nva-row"><input type="checkbox" id="newFromAgency" onchange="onNewFromAgencyChange()" /> <span data-i18n="lblNewFromAgency">New vehicle from agency (no VIN yet)</span></label>
+          <div id="nvaNote" class="nva-note" style="display:none" data-i18n="nvaNote">New vehicle from the agency: the chassis number will be provided before policy issuance.</div></div>
         <div class="field"><label data-i18n="lblUsage">Usage</label><input type="text" id="usage" data-i18n-ph="phUsage" placeholder="Private / Commercial" /></div>
       </div>
       <div class="grid corp-only">
@@ -4541,6 +4546,8 @@ const TRANSLATIONS = {
     lblIssuanceFee: 'Issuance Fee',
     secAccidentTerms: 'Accident Terms',
     atHint: 'Click any value below to edit it for this quotation.',
+    lblNewFromAgency: 'New vehicle from agency (no VIN yet)',
+    nvaNote: 'New vehicle from the agency: the chassis number will be provided before policy issuance.',
     lblOpenFileDed: 'Open file claim deductible',
     optDedNone: 'No deductible',
     dedCell: 'KWD {n} (open file claim deductible)',
@@ -4736,6 +4743,8 @@ In the event of loss or damage to the interest to be insured hereunder, GIG Kuwa
     lblIssuanceFee: 'رسوم الإصدار',
     secAccidentTerms: 'شروط الحوادث',
     atHint: 'اضغط على أي قيمة أدناه لتعديلها لهذا العرض.',
+    lblNewFromAgency: 'مركبة جديدة من الوكالة (لا يوجد رقم هيكل بعد)',
+    nvaNote: 'مركبة جديدة من الوكالة: سيتم تزويد رقم الهيكل قبل إصدار الوثيقة.',
     lblOpenFileDed: 'مبلغ التحمل عند فتح ملف المطالبة',
     optDedNone: 'بدون تحمل',
     dedCell: '{n} د.ك (تحمل فتح ملف المطالبة)',
@@ -5414,6 +5423,7 @@ function collectFormData(){
     fleetRows: fleetRows,
     optionLabel: val('optionLabel'),
     openFileDeductible: val('openFileDed'),
+    newFromAgency: isNewFromAgency(),
     sumInsuredAgreed: !!(document.getElementById('sumInsuredAgreed') && document.getElementById('sumInsuredAgreed').checked),
     agreedAmount: isAgreedMode(),
     corpAddons: corpAddonState(),
@@ -5512,6 +5522,7 @@ function populateFormData(d){
   updateAddonEmptyHint();
 
   setVal('openFileDed', d.openFileDeductible || '');
+  { const c = document.getElementById('newFromAgency'); if (c) c.checked = !!d.newFromAgency; onNewFromAgencyChange(); }
 
   if (d.terms){
     document.getElementById('terms').innerText = d.terms;
@@ -5639,6 +5650,7 @@ function resetForm(){
   fleetRows = [];
   setVal('optionLabel', '');
   setVal('openFileDed', '');
+  { const c = document.getElementById('newFromAgency'); if (c) c.checked = false; onNewFromAgencyChange(); }
   { const cb = document.getElementById('sumInsuredAgreed'); if (cb) cb.checked = false; }
   setCorpAddonState({});
   { const fw = document.getElementById('fleetUploadWarn'); if (fw) fw.innerHTML = ''; }
@@ -5710,6 +5722,7 @@ function getMissingRequiredFields(){
   ];
   const missing = [];
   if (isCorp && isAgreedMode()){ const i = checks.findIndex(c => c.id === 'sumInsured'); if (i >= 0) checks.splice(i, 1); }
+  if (isNewFromAgency()){ const i = checks.findIndex(c => c.id === 'chassisNo'); if (i >= 0) checks.splice(i, 1); }
   checks.forEach(c => {
     const el = document.getElementById(c.id);
     const rawVal = val(c.id).trim();
@@ -5723,7 +5736,7 @@ function getMissingRequiredFields(){
       }
     }
     if (!isInvalid && c.id === 'chassisNo'){
-      if (!isPlausibleVin(rawVal)){
+      if (!isPlausibleVin(rawVal) && !isNewFromAgency()){
         isInvalid = true;
         problemLabel = c.label + ' (' + dict.errVinFormat + ')';
       }
@@ -5996,6 +6009,13 @@ function scheduleVinCheck(){
 }
 function normalizeVin(v){ return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 // Same rules as the database (is_plausible_vin): a real-looking, full 17-character VIN.
+function isNewFromAgency(){ const c = document.getElementById('newFromAgency'); return !!(c && c.checked) && selectedQuoteType === 'individual'; }
+function onNewFromAgencyChange(){
+  const on = isNewFromAgency();
+  const n = document.getElementById('nvaNote'); if (n) n.style.display = (on && !normalizeVin(val('chassisNo'))) ? 'block' : 'none';
+  const c = document.getElementById('chassisNo'); if (c) c.classList.remove('field-error');
+  scheduleVinCheck();
+}
 function isPlausibleVin(raw){
   const v = normalizeVin(raw);
   if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(v)) return false;     // 17 chars, no I / O / Q

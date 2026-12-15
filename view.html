@@ -2904,7 +2904,7 @@ async function loadQuotation(){
           ${field(t.lblModel, d.vehicleModel)}
           ${field(t.lblYear, d.vehicleYear, true)}
           ${field(t.lblPlate, d.plateNumber, true)}
-          ${field(t.lblChassis, d.chassisNo, true)}
+          ${field(t.lblChassis, (d.newFromAgency && !String(d.chassisNo || '').trim()) ? (lang === 'ar' ? 'يُزوَّد قبل إصدار الوثيقة' : 'To be provided before policy issuance') : d.chassisNo, !(d.newFromAgency && !String(d.chassisNo || '').trim()))}
           ${field(t.lblUsage, d.usage)}
           `}
         </div>
