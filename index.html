@@ -6894,7 +6894,7 @@ function applyOpenFileDeductible(){
   if (selectedQuoteType === 'corporate') return;
   const n = val('openFileDed');
   const dict = TRANSLATIONS[selectedLanguage] || TRANSLATIONS.en;
-  ['atKnownDeductible', 'atUnknownDeductible'].forEach(id => {
+  ['atKnownDeductible', 'atUnknownDeductible', 'atKnownRimsGlass'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.innerText = n ? dict.dedCell.replace('{n}', n) : (dict[id + 'Default'] || '');
   });
