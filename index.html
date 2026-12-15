@@ -3349,6 +3349,10 @@ var qrcode = function() {
   /* Corporate-only items must stay hidden on Individual quotations even where a
      more specific rule (e.g. ".field label") would otherwise force them visible. */
   #quoteSheet:not(.type-corporate) .corp-only{ display: none !important; }
+  #quoteSheet.type-corporate .ind-only{ display: none !important; }
+  .ded-picker{ display:flex; align-items:center; gap:10px; margin:8px 0 14px; flex-wrap:wrap; }
+  .ded-picker label{ margin:0; font-weight:600; }
+  .ded-picker select{ min-width:200px; }
   #quoteSheet.type-corporate label.corp-only{ display: block; }
   #quoteSheet.type-corporate .indiv-only{ display: none; }
   #quoteSheet.type-corporate span.corp-only{ display: inline; }
@@ -4232,6 +4236,18 @@ var qrcode = function() {
       </div>
 
       <div class="section-title" data-i18n="secAccidentTerms">Accident Terms</div>
+      <div class="ded-picker ind-only no-print">
+        <label for="openFileDed" data-i18n="lblOpenFileDed">Open file claim deductible</label>
+        <select id="openFileDed" onchange="applyOpenFileDeductible()">
+          <option value="" data-i18n="optDedNone">No deductible</option>
+          <option value="25">KWD 25</option>
+          <option value="50">KWD 50</option>
+          <option value="100">KWD 100</option>
+          <option value="150">KWD 150</option>
+          <option value="200">KWD 200</option>
+          <option value="250">KWD 250</option>
+        </select>
+      </div>
       <p class="at-hint" data-i18n="atHint">Click any value below to edit it for this quotation.</p>
 
       <div class="at-head">
@@ -4525,6 +4541,11 @@ const TRANSLATIONS = {
     lblIssuanceFee: 'Issuance Fee',
     secAccidentTerms: 'Accident Terms',
     atHint: 'Click any value below to edit it for this quotation.',
+    lblOpenFileDed: 'Open file claim deductible',
+    optDedNone: 'No deductible',
+    dedCell: 'KWD {n} (open file claim deductible)',
+    dedTermLine: 'Open file claim deductible: KWD {n}.',
+    dedTermNone: 'No deductible.',
     atGroupKnown: 'Known Accident',
     atGroupUnknown: 'Single-Party Accident (Unknown)',
     atLabelDefinition: 'Definition',
@@ -4715,6 +4736,11 @@ In the event of loss or damage to the interest to be insured hereunder, GIG Kuwa
     lblIssuanceFee: 'رسوم الإصدار',
     secAccidentTerms: 'شروط الحوادث',
     atHint: 'اضغط على أي قيمة أدناه لتعديلها لهذا العرض.',
+    lblOpenFileDed: 'مبلغ التحمل عند فتح ملف المطالبة',
+    optDedNone: 'بدون تحمل',
+    dedCell: '{n} د.ك (تحمل فتح ملف المطالبة)',
+    dedTermLine: 'تحمل فتح ملف المطالبة: {n} د.ك.',
+    dedTermNone: 'بدون تحمل.',
     atGroupKnown: 'الحادث المعلوم',
     atGroupUnknown: 'حادث الطرف الواحد',
     atLabelDefinition: 'تعريف',
@@ -5387,6 +5413,7 @@ function collectFormData(){
     minPremiumPerVehicle: val('minPremiumPerVehicle'),
     fleetRows: fleetRows,
     optionLabel: val('optionLabel'),
+    openFileDeductible: val('openFileDed'),
     sumInsuredAgreed: !!(document.getElementById('sumInsuredAgreed') && document.getElementById('sumInsuredAgreed').checked),
     agreedAmount: isAgreedMode(),
     corpAddons: corpAddonState(),
@@ -5483,6 +5510,8 @@ function populateFormData(d){
     tbody.appendChild(tr);
   });
   updateAddonEmptyHint();
+
+  setVal('openFileDed', d.openFileDeductible || '');
 
   if (d.terms){
     document.getElementById('terms').innerText = d.terms;
@@ -5609,6 +5638,7 @@ function resetForm(){
   clearSignatureBox();
   fleetRows = [];
   setVal('optionLabel', '');
+  setVal('openFileDed', '');
   { const cb = document.getElementById('sumInsuredAgreed'); if (cb) cb.checked = false; }
   setCorpAddonState({});
   { const fw = document.getElementById('fleetUploadWarn'); if (fw) fw.innerHTML = ''; }
@@ -6859,6 +6889,24 @@ function updateAgreedNote(){
 
 // ---------- Wording that depends on where the vehicles are repaired ----------
 const CORP_REPAIR_FIELDS = ['atKnownWindshield', 'atKnownRimsGlass', 'atUnknownWindshield', 'atUnknownRimsGlass'];
+// ---------- One deductible choice that fills every place it appears ----------
+function applyOpenFileDeductible(){
+  if (selectedQuoteType === 'corporate') return;
+  const n = val('openFileDed');
+  const dict = TRANSLATIONS[selectedLanguage] || TRANSLATIONS.en;
+  ['atKnownDeductible', 'atUnknownDeductible'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerText = n ? dict.dedCell.replace('{n}', n) : (dict[id + 'Default'] || '');
+  });
+  const termsEl = document.getElementById('terms');
+  const lines = termsEl.innerText.split('\n');
+  const i = lines.findIndex(l => /^\s*2\s*[.)]/.test(l));
+  if (i >= 0 && /deductible|تحمل/i.test(lines[i])){
+    lines[i] = '2. ' + (n ? dict.dedTermLine.replace('{n}', n) : dict.dedTermNone);
+    termsEl.innerText = lines.join('\n');
+  }
+}
+
 function applyCorpRepairWording(){
   if (selectedQuoteType !== 'corporate') return;
   const inside = val('repairLocation') === 'Inside Agency';
